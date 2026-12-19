@@ -287,7 +287,7 @@ export function activate(ctx) {
     const clearSelection = button(selectionSummary, 'Wyczyść', () => tree.clearSelection(), signal, { variant: 'ghost', disabled: true });
     const updateSelection = () => {
       const selected = selection.count > 0;
-      selectionCount.textContent = `${selection.count} selected`;
+      selectionCount.textContent = `Zaznaczone: ${selection.count}`;
       reviewAction.update({ label: selected ? 'Powtórz zaznaczone' : 'Powtórz wszystko', disabled: selected && !selection.cueIds.length });
       practiceAction.update({ label: selected ? 'Ćwicz zaznaczone' : 'Ćwicz wszystko', disabled: selected ? !selection.cueIds.length : !hasPracticeCards });
       const blocked = !!activeBatch(snapshot?.batch);

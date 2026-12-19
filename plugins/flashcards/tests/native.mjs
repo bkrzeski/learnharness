@@ -104,7 +104,7 @@ try {
   stage = 'tree';
   await page.goto(base + '/plugins/flashcards/library', { waitUntil: 'networkidle2' }); await page.waitForSelector(row('deck:d1'));
   assert.equal(await page.$eval('.fc-selection-actions', n => n.hidden), false);
-  assert.equal(await page.$eval('.fc-selection-summary', n => n.textContent.includes('0 selected') && n.querySelector('button').disabled), true);
+  assert.equal(await page.$eval('.fc-selection-summary', n => n.textContent.includes('Zaznaczone: 0') && n.querySelector('button').disabled), true);
   const actionGap = () => page.$$eval('.fc-scope-actions button', ns => ns[1].getBoundingClientRect().left - ns[0].getBoundingClientRect().right);
   assert.ok(Math.abs(await actionGap() - 8) < 1, 'All actions have the natural 8px button gap');
   for (const key of ['deck:d1', 'deck:d1:p:n_fixture_a', 'deck:d2', 'deck:d2:p:n_fixture_a']) await page.locator(`${row(key)} button[aria-expanded="false"]`).click();
@@ -119,7 +119,7 @@ try {
   assert.equal(await page.$eval(row('deck:d1') + ' input[type=checkbox]', n => n.indeterminate), true);
   assert.equal(await page.$eval(row('deck:d2') + ' input[type=checkbox]', n => n.indeterminate), true);
   await page.locator(row('deck:d1') + ' input[type=checkbox]').click();
-  await page.waitForFunction(() => document.querySelector('.fc-selection-actions').textContent.includes('3 selected'));
+  await page.waitForFunction(() => document.querySelector('.fc-selection-actions').textContent.includes('Zaznaczone: 3'));
   await button('.fc-selection-actions', 'Wyczyść'); await page.locator(cueOne + ' input[type=checkbox]').click();
   await shot('tree-selected');
   const columns = await page.evaluate(() => [...document.querySelectorAll('[data-plugin-tree-row]')].map(n => Object.fromEntries([...n.querySelectorAll('[data-plugin-tree-cell]')].map(c => [c.dataset.pluginTreeCell, { x: c.getBoundingClientRect().x, width: c.getBoundingClientRect().width }]))));
