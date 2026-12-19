@@ -262,6 +262,14 @@ export function activate(ctx) {
     toolbar.append(pickerSlot);
     generationButton = button(toolbar, 'Generuj', () => confirmGeneration(generationIds, signal, showError), signal, { disabled: true, variant: 'default' });
     fileButton = button(toolbar, 'Generuj z pliku…', () => fileInput.click(), signal, { disabled: !canConvertFiles, title: canConvertFiles ? undefined : 'Zaktualizuj aplikację, żeby generować fiszki z plików.' });
+    // Fork: lines finished in Stacking wait in its outbox until imported here.
+    const stackingSlot = el('span'); stackingSlot.hidden = true; toolbar.append(stackingSlot);
+    let stackingButton = null, stackingCount = 0;
+    const updateStacking = count => {
+      if (count === stackingCount && stackingButton) return;
+      stackingCount = count; stackingButton?.dispose(); stackingButton = null; stackingSlot.hidden = !count;
+      if (count) stackingButton = button(stackingSlot, `Importuj ze Stackingu (${count})`, guarded(async () => { publish(await ctx.call('import-stacking')); }), signal);
+    };
     toolbar.append(fileInput);
     const deckPanel = el('section', 'fc-deck-panel'), deckToolbar = el('div', 'fc-deck-toolbar');
     deckPanel.setAttribute('aria-label', 'Talie');
@@ -362,7 +370,7 @@ export function activate(ctx) {
       else if (cleanupMessage && error.textContent === cleanupMessage) { error.textContent = ''; cleanupMessage = null; }
       updateGenerationButtons(); renderBatch(state.batch); tree.update(state, search.value);
       hasPracticeCards = state.propositions.some(p => !p.archived && p.cues.some(c => !c.deleted)); updateSelection();
-      dashboard.update(state.statistics);
+      dashboard.update(state.statistics); updateStacking(state.stackingInbox ?? 0);
     }, signal);
     return () => { view.abort(); review.dispose(); tree.dispose(); dashboard.dispose(); root.remove(); };
   }

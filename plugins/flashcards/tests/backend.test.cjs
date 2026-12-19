@@ -77,7 +77,8 @@ function workerService() {
 }
 
 function harness(t, initialGraph = graph('p1')) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'flashcards-test-'));
+  // Fork: nested so a sibling 'stacking' folder (Stacking outbox) stays inside the temp dir.
+  const directory = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'flashcards-test-')), 'flashcards'); fs.mkdirSync(directory);
   const workers = workerService();
   const h = { graph: initialGraph, workers, directory, catalogReads: 0, catalog: {
     slots: { cheap: { model: { provider: 'mock', id: 'cheap' }, thinkingLevel: 'off' } },
@@ -128,7 +129,7 @@ function harness(t, initialGraph = graph('p1')) {
     return ticket;
   };
   h.activate();
-  t.after(() => { h.dispose(); fs.rmSync(directory, { recursive: true, force: true }); });
+  t.after(() => { h.dispose(); fs.rmSync(path.dirname(directory), { recursive: true, force: true }); });
   return h;
 }
 
@@ -1260,4 +1261,19 @@ test('fork: generated cards wait for approval before they can be reviewed', asyn
   await h.call('approve-cues', { cueIds: [cue.id] });
   assert.equal(h.disk().propositions.p1.cues[0].pending, undefined);
   assert.ok((await h.call('next-review')).ticket);
+});
+
+test('fork: lines from the Stacking outbox import as pending cards in a "Stacking: …" deck, once', async t => {
+  const h = harness(t, graph());
+  const outbox = path.join(path.dirname(h.directory), 'stacking', 'outbox.json');
+  fs.mkdirSync(path.dirname(outbox));
+  fs.writeFileSync(outbox, JSON.stringify([{ id: 'e1', deckName: 'Stacking: Test', cards: [{ name: 'L1', question: 'Q1', answer: 'A1' }, { name: 'L2', question: 'Q2', answer: 'A2' }] }]));
+  assert.equal((await h.call('get-state')).stackingInbox, 1);
+  const state = await h.call('import-stacking');
+  assert.equal(state.stackingInbox, 0);
+  const deck = state.decks.find(d => d.name === 'Stacking: Test');
+  assert.equal(deck.propositionIds.length, 2);
+  assert.ok(state.propositions.every(p => p.cues.every(c => c.pending)));
+  fs.writeFileSync(outbox, JSON.stringify([{ id: 'e2', deckName: 'Stacking: Test', cards: [{ name: 'L1', question: 'Q1', answer: 'A1' }] }]));
+  assert.equal((await h.call('import-stacking')).decks.find(d => d.name === 'Stacking: Test').propositionIds.length, 2, 'resent lines are not duplicated');
 });

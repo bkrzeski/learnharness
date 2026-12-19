@@ -1,0 +1,12 @@
+{
+  "apiVersion": 1,
+  "id": "stacking",
+  "name": "Stacking",
+  "icon": "list-ordered",
+  "version": "0.1.0",
+  "minAppVersion": "0.4.1",
+  "description": "Materiał dzielony na krótkie linijki: zapisujesz je własnymi słowami, potem odtwarzasz 1, 1–2, 1–3… a Claude sprawdza, co pominąłeś. Gotowe linijki przenosisz do Fiszek.",
+  "main": "main.js",
+  "backend": "backend.cjs",
+  "styles": "styles.css"
+}

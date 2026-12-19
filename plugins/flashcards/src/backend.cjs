@@ -1,6 +1,7 @@
 'use strict';
 const { randomUUID, createHash } = require('node:crypto');
 const path = require('node:path');
+const fs = require('node:fs');
 const { openStore } = require('./store.cjs');
 const scheduler = require('./scheduler.cjs');
 const { statistics } = require('./statistics.cjs');
@@ -145,7 +146,7 @@ function activate(ctx) {
       ...(b.kind === 'file' ? { failedChunkIds: b.chunks.filter(c => ['failed', 'cancelled', 'interrupted'].includes(c.status)).map(c => c.id) } : {}),
       error: b.chunks.map(c => applicationErrors.get(c.id)).find(Boolean),
     } : null;
-    return { revision: s.revision, settings: s.settings, decks, propositions, batch, statistics: statistics(s, live, now), ...(sourceCleanupError ? { cleanupError: sourceCleanupError } : {}) };
+    return { revision: s.revision, settings: s.settings, decks, propositions, batch, statistics: statistics(s, live, now), stackingInbox: stackingOutbox().length, ...(sourceCleanupError ? { cleanupError: sourceCleanupError } : {}) };
   }
   function finishBatch(s, b) {
     if (b.chunks.some(c => !['applied', 'failed', 'cancelled', 'interrupted'].includes(c.status))) return;
@@ -543,6 +544,32 @@ function activate(ctx) {
     const match = text.match(/\{[\s\S]*\}/);
     try { const parsed = JSON.parse(match ? match[0] : text); return { ok: parsed.ok === true, feedback: String(parsed.feedback || '').slice(0, 1000) }; }
     catch { return { ok: false, feedback: text.trim().slice(0, 1000) || 'Brak odpowiedzi modelu.' }; }
+  });
+  // Fork: lines finished in the Stacking plugin arrive through its outbox file.
+  const stackingFile = () => path.join(path.dirname(ctx.dataDirectory), 'stacking', 'outbox.json');
+  function stackingOutbox() {
+    try { const list = JSON.parse(fs.readFileSync(stackingFile(), 'utf8')); return Array.isArray(list) ? list : []; }
+    catch { return []; }
+  }
+  register('import-stacking', () => {
+    const entries = stackingOutbox();
+    if (!entries.length) return view();
+    change(s => {
+      for (const entry of entries) {
+        if (typeof entry?.deckName !== 'string' || !Array.isArray(entry.cards)) continue;
+        let d = s.decks.find(x => x.name === entry.deckName);
+        if (!d) { d = { id: randomUUID(), name: entry.deckName.slice(0, 200), newLimit: 20, propositionIds: [] }; s.decks.push(d); }
+        for (const card of entry.cards) {
+          if (typeof card?.question !== 'string' || typeof card?.answer !== 'string' || !card.question.trim()) continue;
+          const exists = d.propositionIds.some(id => s.propositions[id]?.cues.some(c => !c.deleted && c.question === card.question));
+          if (exists) continue;
+          const p = { id: `manual:${randomUUID()}`, origin: 'manual', name: String(card.name || entry.deckName).slice(0, 200), statement: '', cues: [{ id: randomUUID(), question: card.question, answer: card.answer, latestRating: null, pending: true }], schedule: scheduler.createSchedule(), firstReviewedAt: null, learningCueId: null, version: 1 };
+          s.propositions[p.id] = p; d.propositionIds.push(p.id);
+        }
+      }
+    });
+    fs.writeFileSync(stackingFile(), '[]');
+    return view();
   });
   register('extend-time', ({ minutes = 15 } = {}) => {
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) fail('Nieprawidłowa liczba minut.');
