@@ -34,6 +34,7 @@ Zasady w każdej funkcji:
 
 ## Uruchamianie
 
+- Aplikacja „Nauka” w launcherze Omarchy: `scripts/fork/app.sh` (uruchamia serwer w tle, log w `~/.local/state/nauka/server.log`, i otwiera okno webapp). Wpis: `~/.local/share/applications/Nauka.desktop`.
 - `scripts/fork/start.sh` – serwer na http://localhost:3000. Dane w `../dane`, klucze w `../auth.json` (poza repo).
 - `scripts/fork/start.sh --tablet` – dostęp z tabletu przez domowe Wi‑Fi. Bez logowania, tylko w zaufanej sieci.
 - `scripts/fork/install-backup-timer.sh` – jednorazowo: kopia `../dane` do Git co 30 minut (timer systemd użytkownika).
@@ -56,7 +57,11 @@ pobranie Parakeet (Ustawienia → dyktowanie) i pierwsza lekcja „drzewa regres
 - Kopia zapasowa: `../dane` to repo Git, `scripts/fork/backup-data.sh` + timer systemd.
 - Do sprawdzenia przez Bartłomieja: Drawing Pad na tablecie Samsung z S Pen przez Wi‑Fi.
 
-### Etap 2
+### Etap 2 (zrobione, do przetestowania)
+Interfejs i Ustawienia po polsku. Fiszki: `plugins/flashcards` (limit `dailyMinutes`, `extend-time`, kolejność wg retrievability,
+tryb urlopu, `pending` + `approve-cues`, `check-card`, `import-stacking`). Stacking: `plugins/stacking` (przekazuje linijki do Fiszek
+przez `core-plugin-data/stacking/outbox.json`). Tryb egzaminu: pole na stronie głównej (`components/home.tsx`), prompt
+`shared/13-exam-mode.md`, import PPTX/DOCX/ODT przez LibreOffice i ipynb w `src/server/office-convert.ts`. Zdjęcia odręczne: wklejane do czatu.
 - Fiszki (wtyczka Flashcards, FSRS‑6, 90% retencji): aplikacja proponuje, ja zatwierdzam; własne fiszki sprawdzane przez Claude;
   limit 30 min dziennie z przyciskiem „chcę dłużej”, najpierw karty najbliższe zapomnienia; tryb urlopu sam po 2–3 dniach
   nieobecności, zaległości wracają stopniowo; każde ustawienie FSRS z krótkim wyjaśnieniem.
