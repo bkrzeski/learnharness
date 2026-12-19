@@ -586,11 +586,17 @@ function activate(ctx) {
     ready.sort((a, b) => ((a.schedule.state === 1 || a.schedule.state === 3) ? 0 : 1) - ((b.schedule.state === 1 || b.schedule.state === 3) ? 0 : 1) || scheduler.retrievability(a.schedule, now) - scheduler.retrievability(b.schedule, now) || a.schedule.due - b.schedule.due);
     const budget = reviewBudget(s, now);
     if (budget.reached && (ready.length || candidates.some(p => p.schedule.state === 0))) return { ticket: null, limitReached: true, usedMinutes: Math.round(budget.usedMs / 60000), limitMinutes: budget.limitMinutes, remaining: ready.length };
-    // Fork: vacation mode. After 2+ days away the backlog returns gradually:
+    // Fork: vacation mode. After 2+ days without any review it switches on and stays
+    // until the overdue backlog is cleared: no new cards meanwhile, and the daily
+    // time budget spreads the backlog over the following days.
     // no new cards until it is cleared, and the daily time budget spreads it out.
     const { start: todayStart } = scheduler.dayBounds(now, s.settings.dayStart);
     const backlog = ready.filter(p => p.schedule.state === 2 && p.schedule.due < todayStart);
-    const vacation = backlog.length > 0 && Math.min(...backlog.map(p => p.schedule.due)) <= todayStart - 2 * 86400000;
+    const lastReviewAt = s.reviews.reduce((max, r) => Math.max(max, r.at ?? 0), 0);
+    let vacationActive = !!s.vacationActive;
+    if (!vacationActive && backlog.length && lastReviewAt && now - lastReviewAt >= 2 * 86400000) { change(next => { next.vacationActive = true; }); vacationActive = true; }
+    else if (vacationActive && !backlog.length) { change(next => { delete next.vacationActive; }); vacationActive = false; }
+    const vacation = vacationActive && backlog.length > 0;
     let p = ready[0], admittingDeckId = null;
     if (!p && !vacation) {
       for (const d of selection.decks) {

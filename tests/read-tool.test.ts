@@ -156,3 +156,17 @@ describe("read tool — image semantics (native content parts)", () => {
 		assert.equal((result.content[0] as { type: "text"; text: string }).text, "body");
 	});
 });
+
+it("fork: reads a Jupyter notebook as Markdown with code", async () => {
+	const fsSync = await import("node:fs");
+	const os = await import("node:os");
+	const pathMod = await import("node:path");
+	const dir = fsSync.mkdtempSync(pathMod.join(os.tmpdir(), "read-ipynb-"));
+	try {
+		const file = pathMod.join(dir, "nb.ipynb");
+		fsSync.writeFileSync(file, JSON.stringify({ cells: [{ cell_type: "code", source: "x = 1", outputs: [] }] }));
+		const { createReadTool } = await import("../src/agent/tools/read.ts");
+		const result = await createReadTool().execute("t", { path: file }, undefined as never);
+		assert.match(JSON.stringify(result), /```python\\nx = 1\\n```/);
+	} finally { fsSync.rmSync(dir, { recursive: true, force: true }); }
+});

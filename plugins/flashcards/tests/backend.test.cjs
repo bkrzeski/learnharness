@@ -1243,6 +1243,7 @@ test('fork: after days away, vacation mode serves the backlog and holds back new
   const day = 86400000, p = disk.propositions[old.propositionId];
   Object.assign(p.schedule, { state: 2, stability: 3, difficulty: 5, due: Date.now() - 5 * day, last_review: Date.now() - 8 * day, scheduled_days: 3, reps: 2 });
   p.firstReviewedAt = Date.now() - 10 * day;
+  disk.reviews.push({ id: 'away-last', requestId: 'away-last', ticketId: 'away-last', propositionId: old.propositionId, cueId: p.cues[0].id, rating: 3, at: Date.now() - 8 * day, before: {}, after: {}, introduced: false, deckIds: [], settings: disk.settings });
   disk.revision++; fs.writeFileSync(file, JSON.stringify(disk)); h.activate();
   const first = await h.call('next-review');
   assert.equal(first.vacation, true); assert.equal(first.backlog, 1); assert.equal(first.ticket.propositionId, old.propositionId);
@@ -1276,4 +1277,16 @@ test('fork: lines from the Stacking outbox import as pending cards in a "Stackin
   assert.ok(state.propositions.every(p => p.cues.every(c => c.pending)));
   fs.writeFileSync(outbox, JSON.stringify([{ id: 'e2', deckName: 'Stacking: Test', cards: [{ name: 'L1', question: 'Q1', answer: 'A1' }] }]));
   assert.equal((await h.call('import-stacking')).decks.find(d => d.name === 'Stacking: Test').propositionIds.length, 2, 'resent lines are not duplicated');
+});
+
+test('fork: an overdue backlog while studying every day does not switch on vacation mode', async t => {
+  const h = harness(t, graph()); await h.call('create-deck', { name: 'Daily' });
+  const deckId = h.state().decks[0].id;
+  const old = await h.call('create-card', { deckId, name: 'Old', question: 'Old?', answer: 'A', requestId: 'daily-old' });
+  const file = path.join(h.directory, 'flashcards.json'), disk = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const day = 86400000, p = disk.propositions[old.propositionId];
+  Object.assign(p.schedule, { state: 2, stability: 3, difficulty: 5, due: Date.now() - 5 * day, last_review: Date.now() - 8 * day, scheduled_days: 3, reps: 2 });
+  disk.reviews.push({ id: 'y', requestId: 'y', ticketId: 'y', propositionId: 'x', cueId: 'x', rating: 3, at: Date.now() - day / 2, before: {}, after: {}, introduced: false, deckIds: [], settings: disk.settings });
+  disk.revision++; fs.writeFileSync(file, JSON.stringify(disk)); h.activate();
+  assert.equal((await h.call('next-review')).vacation, undefined);
 });

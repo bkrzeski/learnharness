@@ -369,7 +369,7 @@ export function activate(ctx) {
       if (state.cleanupError) { cleanupMessage = state.cleanupError; showError(cleanupMessage); }
       else if (cleanupMessage && error.textContent === cleanupMessage) { error.textContent = ''; cleanupMessage = null; }
       updateGenerationButtons(); renderBatch(state.batch); tree.update(state, search.value);
-      hasPracticeCards = state.propositions.some(p => !p.archived && p.cues.some(c => !c.deleted)); updateSelection();
+      hasPracticeCards = state.propositions.some(p => !p.archived && p.cues.some(c => !c.deleted && !c.pending)); updateSelection();
       dashboard.update(state.statistics); updateStacking(state.stackingInbox ?? 0);
     }, signal);
     return () => { view.abort(); review.dispose(); tree.dispose(); dashboard.dispose(); root.remove(); };

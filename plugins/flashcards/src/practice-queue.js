@@ -12,7 +12,7 @@ export function buildPracticeCards(state, scope = {}) {
       const p = byId.get(id);
       if (!p || (propositions && !propositions.has(id))) continue;
       for (const cue of p.cues) {
-        if (cue.deleted || seen.has(cue.id) || (cues && !cues.has(cue.id))) continue;
+        if (cue.deleted || cue.pending || seen.has(cue.id) || (cues && !cues.has(cue.id))) continue;
         seen.add(cue.id);
         cards.push({ propositionId: p.id, cueId: cue.id, propositionName: p.name, question: cue.question, answer: cue.answer });
       }

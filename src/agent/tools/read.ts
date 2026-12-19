@@ -1,4 +1,7 @@
 import * as fs from "node:fs/promises";
+import { convertOfficeToPdf, notebookToMarkdown, NOTEBOOK_EXTENSION, OFFICE_EXTENSIONS } from "../../server/office-convert.ts";
+import { convertPdf } from "../subagents/pdf-ops.ts";
+import { joinPages } from "../subagents/pdf-markdown.ts";
 import { Type } from "typebox";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import type { AgentTool } from "@earendil-works/pi-agent-core";
@@ -139,6 +142,19 @@ export function createReadTool(model?: ReadModel): AgentTool<typeof readInput> {
 					text: note.join("\n"),
 					...(processed.ok ? { images: [{ data: processed.data, mimeType: processed.mimeType }] } : {}),
 				};
+			}
+			// Fork (exam mode): course materials in Office or notebook formats are read as text.
+			if (NOTEBOOK_EXTENSION.test(absolute)) {
+				const markdown = notebookToMarkdown(buffer.toString("utf-8"));
+				if (markdown !== null) return readTextSlice(markdown, offset, limit);
+			}
+			if (OFFICE_EXTENSIONS.test(absolute)) {
+				const office = await convertOfficeToPdf(new Uint8Array(buffer), absolute);
+				signal?.throwIfAborted();
+				if (office.kind === "failed") return `read failed: ${office.error}`;
+				const pdf = await convertPdf(office.pdf, 1000);
+				if (pdf.kind !== "converted") return "read failed: could not read the converted document.";
+				return readTextSlice(joinPages(pdf.pages), offset, limit);
 			}
 			return readTextSlice(buffer.toString("utf-8"), offset, limit);
 		}),
