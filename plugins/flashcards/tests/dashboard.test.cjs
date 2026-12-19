@@ -31,18 +31,18 @@ test('library-wide dashboard shows labeled current-state counts and neutral char
   try {
     h.dashboard.update(statistics());
     assert.equal(h.root.tagName, 'SECTION');
-    assert.equal(h.root.getAttribute('aria-label'), 'Spaced repetition');
-    assert.equal(h.root.querySelector('h2.fc-dashboard-heading').textContent, 'Spaced repetition');
-    assert.deepEqual([...h.root.querySelectorAll('.fc-state-legend li')].map(node => node.textContent), ['New 2', 'Learning 3', 'Review 4', 'Relearning 1']);
+    assert.equal(h.root.getAttribute('aria-label'), 'Powtórki rozłożone w czasie');
+    assert.equal(h.root.querySelector('h2.fc-dashboard-heading').textContent, 'Powtórki rozłożone w czasie');
+    assert.deepEqual([...h.root.querySelectorAll('.fc-state-legend li')].map(node => node.textContent), ['Nowe 2', 'Nauka 3', 'Powtórka 4', 'Ponowna nauka 1']);
     const segments = [...h.root.querySelectorAll('.fc-state-segment')];
     assert.deepEqual(segments.map(node => node.dataset.state), ['new', 'learning', 'review', 'relearning']);
     assert.deepEqual(segments.map(node => node.style.width), ['20%', '30%', '40%', '10%']);
     assert.equal(h.root.querySelector('.fc-state-bar').getAttribute('aria-hidden'), 'true');
-    assert.ok(h.root.textContent.includes('Active propositions with at least one cue.'));
-    assert.deepEqual([...h.root.querySelectorAll('.fc-chart h3')].map(node => node.textContent), ['Scheduled due', 'Scheduled reviews']);
+    assert.ok(h.root.textContent.includes('Aktywne twierdzenia z co najmniej jedną fiszką.'));
+    assert.deepEqual([...h.root.querySelectorAll('.fc-chart h3')].map(node => node.textContent), ['Zaplanowane terminy', 'Wykonane powtórki']);
     assert.equal(h.root.querySelectorAll('.fc-chart-grid > .fc-chart').length, 2);
     assert.deepEqual([...h.root.querySelectorAll('.fc-chart figcaption')].map(node => node.textContent), [
-      'Current scheduled due dates.', 'Scheduled review ratings recorded each day.',
+      'Obecne terminy powtórek.', 'Oceny powtórek z każdego dnia.',
     ]);
     assert.equal(h.root.querySelector('button, input, select, a'), null, 'dashboard has no filters or actions');
   } finally { h.dashboard.dispose(); }
@@ -56,10 +56,10 @@ test('nine due bars and fourteen activity bars expose visible counts and accessi
     assert.equal(groups(due).length, 9); assert.equal(groups(activity).length, 14);
     assert.deepEqual(visibleCounts(due), data.due.map(row => row.count));
     assert.deepEqual(visibleCounts(activity), data.activity.map(row => row.count));
-    assert.equal(groups(due)[0].querySelector('tspan').textContent, 'Overdue');
-    assert.equal(groups(due)[1].querySelector('tspan').textContent, 'Today');
-    assert.equal(groups(activity).at(-1).querySelector('tspan').textContent, 'Today');
-    for (const [svg, rows, title] of [[due, data.due, 'Scheduled due'], [activity, data.activity, 'Scheduled reviews']]) {
+    assert.equal(groups(due)[0].querySelector('tspan').textContent, 'Zaległe');
+    assert.equal(groups(due)[1].querySelector('tspan').textContent, 'Dziś');
+    assert.equal(groups(activity).at(-1).querySelector('tspan').textContent, 'Dziś');
+    for (const [svg, rows, title] of [[due, data.due, 'Zaplanowane terminy'], [activity, data.activity, 'Wykonane powtórki']]) {
       assert.equal(svg.namespaceURI, 'http://www.w3.org/2000/svg');
       assert.equal(svg.getAttribute('role'), 'img');
       assert.ok(svg.getAttribute('aria-label').startsWith(`${title}: `));
@@ -124,7 +124,7 @@ test('palette hooks target only bars and state segments; only future due dates e
       }
     }
     assert.equal(activity.querySelector('.fc-chart-date'), null, 'activity date labels are not dimmed');
-    assert.equal(groups(activity).at(-1).querySelector('tspan').textContent, 'Today');
+    assert.equal(groups(activity).at(-1).querySelector('tspan').textContent, 'Dziś');
     h.dashboard.update(statistics());
     assert.deepEqual(charts(h).map(svg => svg.querySelectorAll('.fc-chart-bar').length), [9, 14]);
     assert.deepEqual(charts(h).map(svg => svg.querySelectorAll('.fc-chart-date').length), [7, 0]);
@@ -141,7 +141,7 @@ test('updates reuse the owned root and heading, replace chart data and leave sna
     h.dashboard.update(changed);
     assert.equal(h.root, root); assert.equal(root.querySelector('h2'), heading);
     assert.equal(h.container.querySelectorAll('.fc-dashboard').length, 1);
-    assert.equal(root.querySelector('.fc-state-legend [data-state=review]').textContent, 'Review 12');
+    assert.equal(root.querySelector('.fc-state-legend [data-state=review]').textContent, 'Powtórka 12');
     const [due, activity] = charts(h);
     assert.equal(groups(due).length, 9); assert.equal(visibleCounts(due)[0], 7);
     assert.equal(groups(activity).length, 14); assert.equal(visibleCounts(activity)[0], 8);
@@ -154,7 +154,7 @@ test('missing statistics show a loading state without invented dates or counts; 
   const h = await setup();
   try {
     assert.equal(h.root.querySelector('[role=status]').hidden, false);
-    assert.match(h.root.querySelector('[role=status]').textContent, /Loading/);
+    assert.match(h.root.querySelector('[role=status]').textContent, /Wczytywanie/);
     assert.deepEqual(charts(h).map(svg => groups(svg).length), [0, 0]);
     assert.deepEqual([...h.root.querySelectorAll('.fc-state-legend strong')].map(node => node.textContent), ['0', '0', '0', '0']);
     h.dashboard.update({});

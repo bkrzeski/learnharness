@@ -358,7 +358,7 @@ test('manual creation receipts survive restart, editing and deletion; duplicate 
 
 test('manual writes reject blank content, missing destinations and archived graph targets without partial mutation', async t => {
   const h = harness(t); await h.generate(cards('p1', 'Graph cue'));
-  const input = { deckId: h.state().decks[0].id, name: 'Name', question: 'Question', answer: 'Answer', requestId: 'new' }, before = h.disk();
+  const input = { deckId: h.state().decks[0].id, name: 'Nazwa', question: 'Question', answer: 'Answer', requestId: 'new' }, before = h.disk();
   for (const key of ['name', 'question', 'answer', 'requestId']) await assert.rejects(h.call('create-card', { ...input, [key]: '  ' }), /blank/);
   await assert.rejects(h.call('create-card', { ...input, deckId: 'missing' }), /Deck not found/);
   await assert.rejects(h.call('create-cue', { propositionId: 'missing', question: 'Q', answer: 'A', requestId: 'x' }), /Proposition not found/);
@@ -370,7 +370,7 @@ test('manual writes reject blank content, missing destinations and archived grap
 
 test('manual atomic save failure leaves no empty target and a retry creates exactly one complete card', async t => {
   const h = harness(t, graph()); await h.call('create-deck', { name: 'Manual' });
-  const input = { deckId: h.state().decks[0].id, name: 'Name', question: 'Question', answer: 'Answer', requestId: 'retry-save' }, before = h.disk();
+  const input = { deckId: h.state().decks[0].id, name: 'Nazwa', question: 'Question', answer: 'Answer', requestId: 'retry-save' }, before = h.disk();
   const rename = t.mock.method(fs, 'renameSync', () => { throw new Error('Synthetic manual save failure'); });
   await assert.rejects(h.call('create-card', input), /Synthetic manual save failure/); assert.deepEqual(h.disk(), before); assert.equal(h.state().propositions.length, 0);
   rename.mock.restore(); await h.call('create-card', input); await h.call('create-card', input);

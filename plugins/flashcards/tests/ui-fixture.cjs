@@ -47,7 +47,7 @@ function fixture(document) {
       update() {}, get disposed() { return disposed; },
     };
     handles.push(mount);
-    const close = document.createElement('button'); close.textContent = 'Close'; close.setAttribute('aria-label', 'Close');
+    const close = document.createElement('button'); close.textContent = 'Zamknij'; close.setAttribute('aria-label', 'Zamknij');
     close.onclick = () => mount.close(); container.append(close);
     cleanup = props.content(container, scope.signal);
     signal.addEventListener('abort', () => mount.dispose(), { once: true });
@@ -121,7 +121,7 @@ function fixture(document) {
           if (prior !== signature) throw new Error('This request ID was already used for different work.');
           return clone(state);
         }
-        if (['running', 'cancelling'].includes(state.batch?.status)) throw new Error('Wait for generation to finish or cancel it before deleting content.');
+        if (['running', 'cancelling'].includes(state.batch?.status)) throw new Error('Poczekaj na koniec generowania albo je anuluj, zanim coś usuniesz.');
         if (input.revision !== state.revision) throw new Error('The library changed. Reload and confirm the deletion again.');
         const whole = new Set(input.propositionIds ?? []), cues = new Set(input.cueIds ?? []), affected = new Set(input.deckIds ?? []);
         for (const d of state.decks) if (affected.has(d.id)) for (const id of d.propositionIds) whole.add(id);
