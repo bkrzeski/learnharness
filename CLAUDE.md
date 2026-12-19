@@ -70,6 +70,11 @@ przez `core-plugin-data/stacking/outbox.json`). Tryb egzaminu: pole na stronie g
 - Tryb egzaminu: pole „to na egzamin”, pliki PDF, PPTX, DOCX, ipynb, zdjęcia egzaminów i notatek odręcznych.
   PPTX/DOCX → PDF przez LibreOffice, ipynb → tekst z kodem i wynikami, pismo odręczne czyta Claude z obrazu.
 
+### Pulpit (zrobione, do przetestowania)
+Wtyczka `plugins/pulpit`: Szafa (szafki/szuflady/tematy, ścieżki „Dziedzina/Szuflada/…” przypisuje tani model, ręczne „Przełóż…”),
+Statystyki (heatmapa, seria, czas, kalibracja pewności, krzywa zapominania FSRS), Słowniczek PL/EN, paleta Ctrl+Shift+K,
+tryb skupienia z Pomodoro Ctrl+Shift+U. Graf: kolor węzłów = opanowanie z Fiszek (`/api/graph/mastery`, `lib/mastery.ts`).
+
 ### Etap 3
 - Uruchamianie kodu z notatników w osobnym, odizolowanym środowisku Pythona.
 - Mapa wiedzy: kategorie (matematyka, historia, AI…) tworzone automatycznie; węzeł = temat, w środku śledzone mniejsze pojęcia.
@@ -80,7 +85,7 @@ przez `core-plugin-data/stacking/outbox.json`). Tryb egzaminu: pole na stronie g
 - Dopasowanie wyjaśnień: wnioski z nieudanych pytań sprawdzających zapisywane i używane dalej.
 
 ### Etap 4 (później)
-Szafa z szufladami, telefon, zewnętrzny kalendarz, Mathpix.
+telefon, zewnętrzny kalendarz, Mathpix.
 
 ## Ryzyka do pamiętania
 - Limity Pro: budowa i 2–3 h nauki dziennie z tej samej puli. Proste zadania na `haiku`.
