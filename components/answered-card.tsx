@@ -239,7 +239,7 @@ function AnsweredQuestion({ answer: savedAnswer, input, toolCallId }: AnsweredCa
 				    the accent lift read too light); rail only, heights identical. */
 				<ThinkingBlock
 					testId="your-thinking"
-					label="YOUR THINKING"
+					label="TWOJE ROZUMOWANIE"
 					text={answer.thinking ?? answer.note ?? ""}
 					images={answer.images?.thinking}
 					inCard

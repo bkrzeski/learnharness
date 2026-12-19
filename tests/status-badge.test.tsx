@@ -116,7 +116,7 @@ it("AnsweredCard shows only the neutral Dismissed badge, never a quiz verdict", 
 	assert.equal(card.querySelectorAll(badgeSelector).length, 1);
 	const badge = summary.querySelector<HTMLElement>(badgeSelector);
 	assert.ok(badge);
-	assertAppearance(badge, "Dismissed", "var(--muted-foreground)");
+	assertAppearance(badge, "Pominięte", "var(--muted-foreground)");
 	assert.doesNotMatch(summary.textContent ?? "", /Which answer\?/);
 });
 

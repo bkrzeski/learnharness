@@ -180,7 +180,7 @@ test("practice dock orders statement/editor/thinking, submits separately and ret
   const field = document.querySelector('[data-testid="practice-thinking-field"]')!;
   const elements = Array.from(document.querySelectorAll("*"));
   assert.ok(elements.indexOf(document.querySelector("#code-editor")!) < elements.indexOf(field));
-  assert.equal(document.querySelector('[data-testid="practice-send"]')?.textContent?.trim(), "Submit");
+  assert.equal(document.querySelector('[data-testid="practice-send"]')?.textContent?.trim(), "Wyślij");
   await f.submit();
   assert.deepEqual(f.state.inputs, [{ type: "plugin-problem-submission", problemId: "problem-one", occurrence, submission: "initial code", thinking: "original thinking" }]);
   assert.deepEqual(f.draft.submission, { status: "ready", value: "initial code" }); assert.equal(f.draft.thinking, "");

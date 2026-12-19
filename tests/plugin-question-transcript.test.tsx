@@ -76,8 +76,8 @@ test("saved reading thinking is above the actual answered card; answer thinking 
 	assert.ok(seam && seam.classList.contains("lh-transcript-space-change"), "the transcript spaces learner-to-card as a change of kind");
 	assert.equal(seam.nextElementSibling, card, "reading is before the host card, not merely before a plugin subtree");
 	assert.equal(card.contains(reading), false); assert.equal(card.contains(thinking), true);
-	assert.equal(reading.querySelector("button")?.textContent, "YOUR THINKING");
-	assert.equal(thinking.querySelector("button")?.textContent, "YOUR THINKING");
+	assert.equal(reading.querySelector("button")?.textContent, "TWOJE ROZUMOWANIE");
+	assert.equal(thinking.querySelector("button")?.textContent, "TWOJE ROZUMOWANIE");
 	assert.equal(reading.querySelector("button")?.getAttribute("aria-expanded"), "true");
 	assert.equal(thinking.querySelector("button")?.getAttribute("aria-expanded"), "true");
 	assert.ok(reading.classList.contains("bg-card"));
@@ -227,7 +227,7 @@ test("plugin question dismissals use the saved prompt and never expose plugin pa
 	const html = render(part);
 	const card = parseHTML(html).document.querySelector('details[data-testid="dismissed-question-card"]')!;
 	assert.equal(card.hasAttribute("open"), false);
-	assert.equal(card.querySelector("summary")?.textContent, "CodeDismissed");
+	assert.equal(card.querySelector("summary")?.textContent, "CodePominięte");
 	assert.equal(card.querySelector("strong")?.textContent, "public");
 	assert.doesNotMatch(html, /PRIVATE_REFERENCE|plugin-question-answered|your-thinking/);
 	const cancelled = render({ ...part, output: { ...part.output, reason: "incompatible" } });

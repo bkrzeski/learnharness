@@ -80,7 +80,7 @@ const OUTCOME_LABEL: Record<string, string> = {
 	solvedWithHints: "Solved with hints",
 	movedOn: "Moved on",
 	surrendered: "Surrendered",
-	dismissed: "Dismissed",
+	dismissed: "Pominięte",
 };
 
 /* The outcome chips (owner round 3, 2026-10-05): the EXACT register of the
@@ -296,5 +296,5 @@ export function ThinkingCard({ data }: { data: PracticeThinkingData }) {
 	// 50%-italic quote block on expand. Legacy records' commit flag is
 	// deliberately unread (one lane now). A TRANSCRIPT row (owner round,
 	// 2026-10-07): full-width band + rail.
-	return <ThinkingBlock testId="thinking-card" label="YOUR THINKING" text={data.text} images={data.images} />;
+	return <ThinkingBlock testId="thinking-card" label="TWOJE ROZUMOWANIE" text={data.text} images={data.images} />;
 }

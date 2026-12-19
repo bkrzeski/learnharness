@@ -361,7 +361,7 @@ it("a walked native question coexists with focused plugin controls without steal
 		assert.equal(document.activeElement, select);
 		assert.equal(select.getAttribute("aria-expanded"), "false");
 		const confidence = get("plugin-confidence").querySelector<HTMLElement>("input")!; confidence.focus();
-		await f.key(confidence, "ArrowRight"); assert.equal(changes.at(-1), 70);
+		await f.key(confidence, "ArrowRight"); assert.equal(changes.at(-1), 80);
 		const segment = get("plugin-segments").querySelector<HTMLElement>("button")!; segment.focus();
 		await f.key(segment, "ArrowRight"); assert.equal(changes.at(-1), "b");
 		assert.equal(nativeRow.getAttribute("aria-checked"), "false"); assert.equal(nativeConfidence.getAttribute("aria-valuetext"), before);

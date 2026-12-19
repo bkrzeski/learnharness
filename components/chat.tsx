@@ -2030,7 +2030,7 @@ export function Chat({
 		// Preserve the learner's rail and literal text, not tutor Markdown.
 		return single("learner", <div data-testid="user-message" data-learner-passage="" data-transcript-row="" data-older-transcript-row={older}
 			className="w-full border-l-[calc(3ch-14px)] border-muted-foreground/30 bg-card py-1 pl-[14px] pr-4 font-ui text-xs">
-			<div className="font-medium uppercase tracking-wide text-muted-foreground">You</div>
+			<div className="font-medium uppercase tracking-wide text-muted-foreground">Ty</div>
 			<div className="lh-prose whitespace-pre-wrap text-foreground">
 				<PathText text={m.parts.filter(part => part.type === "text").map(part => part.text).join("\n")} />
 			</div>

@@ -528,7 +528,7 @@ test("unrevealed check finishes reading speech before reveal, then shows disable
 	await act(async () => { f.socket.final("tail"); f.socket.end(); });
 	assert.equal(f.draft.readingThinking, "reading tail"); assert.equal(f.state.reveal, false);
 	await f.render(); assert.equal(f.state.mic, false); assert.ok(document.querySelector('[data-testid="reading-thinking-field"]'));
-	const mic = Array.from(document.querySelectorAll("button")).find(button => button.textContent?.includes("Dictate")); assert.ok(mic); assert.equal(mic.hasAttribute("disabled"), true);
+	const mic = Array.from(document.querySelectorAll("button")).find(button => button.textContent?.includes("Dyktuj")); assert.ok(mic); assert.equal(mic.hasAttribute("disabled"), true);
 	await f.commandSubmit(); const input = f.state.sent[0]!; if (input.type === "plugin-question-answer") { assert.equal(input.readingThinking, "reading tail"); assert.equal("thinking" in input, false); }
 	assert.deepEqual(f.state.fallback, []);
 });
@@ -543,18 +543,18 @@ for (const check of [false, true]) test(`healthy ${check ? "teach" : "probe"} th
 	assert.equal(frame.parentElement?.tagName, "FORM");
 	for (const token of ["border-t", "border-border/60", "p-1.5"]) assert.ok(frame.parentElement?.classList.contains(token), token);
 	const label = frame.firstElementChild!;
-	assert.equal(label.textContent?.toLowerCase(), "your thinking");
+	assert.equal(label.textContent?.toLowerCase(), "twoje rozumowanie");
 	for (const token of ["px-2.5", "pt-2", "text-xs", "font-medium", "uppercase"]) assert.ok(label.classList.contains(token), token);
 	const input = frame.querySelector<HTMLElement>("[data-file-path-input]")!;
 	assert.ok(input);
-	assert.equal(input.getAttribute("data-placeholder"), "Your thinking");
+	assert.equal(input.getAttribute("data-placeholder"), "Twoje rozumowanie");
 	for (const token of ["field-sizing-content", "lh-input", "max-h-48", "w-full", "resize-none", "bg-transparent", "px-2.5", "py-2", "outline-none", "placeholder:text-muted-foreground/70", "min-h-10"]) assert.ok(input.classList.contains(token), token);
 	const submit = frame.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 	assert.ok(submit); assert.equal(submit.disabled, false);
-	assert.equal(submit.textContent, "Submit answer");
+	assert.equal(submit.textContent, "Wyślij odpowiedź");
 	assert.equal(input.classList.contains("min-h-[4.5rem]"), false, "even teaching starts with the approved compact field");
 	const hint = submit.parentElement?.querySelector('span[aria-hidden="true"]')!;
-	assert.ok(hint); assert.equal(hint.textContent, "↵ submits · ⇧↵ newline");
+	assert.ok(hint); assert.equal(hint.textContent, "↵ wysyła · ⇧↵ nowa linia");
 	for (const token of ["pl-1.5", "text-xs", "text-muted-foreground"]) assert.ok(hint.classList.contains(token), token);
 	assert.ok(submit.parentElement?.classList.contains("p-1"));
 	for (const token of ["ml-auto", "h-9", "rounded-[6px]", "px-3.5", "text-sm", "font-medium"]) assert.ok(submit.classList.contains(token), token);

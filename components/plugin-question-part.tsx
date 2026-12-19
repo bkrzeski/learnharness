@@ -24,7 +24,7 @@ export function pluginQuestionTranscript(part: LhViewPart, shownInDock: boolean)
 		// The view binds plugin cancellations to their exact occurrence. An
 		// explicit dismissal still belongs in history; don't recover its text
 		// from untrusted tool arguments when the saved prompt is unreadable.
-		if (readPluginQuestionCancellation(details)?.reason === "dismissed") return { kind: "dismissed" as const, label: "Question", question: undefined };
+		if (readPluginQuestionCancellation(details)?.reason === "dismissed") return { kind: "dismissed" as const, label: "Pytanie", question: undefined };
 	}
 	return { kind: "status" as const, unavailable: annotation.status === "unreadable" || part.state === "output-error" };
 }

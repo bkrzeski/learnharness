@@ -363,16 +363,16 @@ export function DictationBar({ dictation, disabled = false }: { dictation: Dicta
 		return () => ro.disconnect();
 	}, [active]);
 	if (!active) {
-		return <Hint label={error ?? "Dictate"} action={error ? undefined : "toggle-dictation"} side="top">
+		return <Hint label={error ?? "Dyktuj"} action={error ? undefined : "toggle-dictation"} side="top">
 			<button type="button" onClick={() => {
 				if (row) { clearError(); openSettings("keys", row); } else toggle();
-			}} disabled={disabled || blocked} aria-label={error ? `Dictation failed: ${error}` : "Dictate"}
+			}} disabled={disabled || blocked} aria-label={error ? `Dictation failed: ${error}` : "Dyktuj"}
 				data-testid="dictation-toggle" data-dictation-error={error ? "" : undefined}
 				className="flex h-7 w-full items-center justify-center gap-1.5 rounded-md border border-border/50 bg-card/50 text-xs text-muted-foreground/70 shadow-lg backdrop-blur transition-colors hover:border-border hover:text-muted-foreground">
 				<MicIcon aria-hidden className="size-3.5 shrink-0" />
 				<span className="lh-dictate-label max-w-full truncate">
-					<span className={error ? "lh-dictate-error" : undefined}>{error ?? "Dictate"}</span>
-					{error && <span className="lh-dictate-retry hidden">Dictate</span>}
+					<span className={error ? "lh-dictate-error" : undefined}>{error ?? "Dyktuj"}</span>
+					{error && <span className="lh-dictate-retry hidden">Dyktuj</span>}
 				</span>
 			</button>
 		</Hint>;

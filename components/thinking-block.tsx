@@ -31,7 +31,7 @@ export function LearnerAnswer({ text, images }: { text?: string; images?: readon
 	if (!text && !images?.length) return null;
 	return (
 		<LearnerRail data-testid="your-answer" className="mt-2">
-			<div className="font-medium uppercase tracking-wide text-muted-foreground">Your answer</div>
+			<div className="font-medium uppercase tracking-wide text-muted-foreground">Twoja odpowiedź</div>
 			{text && <div className="lh-prose mt-1.5 whitespace-pre-wrap text-foreground"><PathText text={text} /></div>}
 			<SubmittedImages images={images} />
 		</LearnerRail>
@@ -68,7 +68,7 @@ export function LearnerAnswer({ text, images }: { text?: string; images?: readon
  *  every row through the disclosure store. */
 
 export function ThinkingBlock({
-	label = "YOUR THINKING",
+	label = "TWOJE ROZUMOWANIE",
 	text,
 	images,
 	testId,

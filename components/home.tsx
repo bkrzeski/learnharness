@@ -266,9 +266,9 @@ export function Home({
 							busy={false}
 							starting={busy}
 							canSend={!!topic.trim() || dictation.active}
-							sendLabel="Start session"
+							sendLabel="Zacznij"
 							onEscape={dictation.active ? dictation.cancel : undefined}
-							placeholder={mode === "practice" ? "What do you want to practice?" : "What do you want to learn?"}
+							placeholder={mode === "practice" ? "Co chcesz poćwiczyć?" : "Czego chcesz się nauczyć?"}
 							autoFocus
 						/>
 					</div>
@@ -295,7 +295,7 @@ export function Home({
 										}
 									>
 										{m === "practice" ? <DumbbellIcon aria-hidden="true" className="size-3" /> : null}
-										{m === "teach" ? "Teach" : "Practice"}
+										{m === "teach" ? "Nauka" : "Ćwiczenia"}
 									</button>
 								))}
 							</div>
