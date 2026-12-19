@@ -176,7 +176,7 @@ export function activate(ctx) {
     const request = { ...structuredClone(scope), revision: state.revision, requestId: uuid() };
     dialog('Usunąć fiszki?', signal, ({ root, actions, signal: ds, run, close }) => {
       const description = el('div', 'fc-muted fc-delete-description'); root.append(description);
-      markdown(description, `${count} ${count === 1 ? 'cue' : 'cues'} will be deleted from every deck. Targets with no remaining cues and their schedules will be removed. Past review statistics are kept. Learning-graph data is unchanged.`, ds);
+      markdown(description, `Fiszki do usunięcia ze wszystkich talii: ${count}. Twierdzenia bez żadnej fiszki znikną razem z harmonogramem. Statystyki dawnych powtórek zostają, a graf wiedzy się nie zmienia.`, ds);
       const label = el('label', 'fc-check'), emptyDecks = el('input'); emptyDecks.type = 'checkbox'; emptyDecks.checked = true;
       label.append(emptyDecks, document.createTextNode('Usuń też puste talie')); root.append(label);
       const note = el('p', 'fc-muted'); root.append(note);

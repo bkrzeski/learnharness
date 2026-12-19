@@ -212,7 +212,7 @@ test('native library, host placements, explicit preflight and no navigation canc
     }
     assert.equal(tree(h).props.label, 'Biblioteka fiszek');
     assert.equal(tree(h).props.header, 'Nazwa');
-    assert.deepEqual(tree(h).props.columns.map(column => column.header), ['Twierdzenia', 'Due', 'Nowe dziś']);
+    assert.deepEqual(tree(h).props.columns.map(column => column.header), ['Twierdzenia', 'Do powtórki', 'Nowe dziś']);
     assert.deepEqual(row(h, 'deck:d1').cells, { propositions: '1', due: '1', new: '0 / 20' });
     assert.ok(h.app.textContent.includes('Notes'));
     assert.equal(h.markdowns.length, 0, 'collapsed library mounts no card content');
@@ -820,7 +820,7 @@ test('bulk deletion deduplicates shared content and removes only affected empty 
       sharedCards(h); h.state.decks.push({ id: 'untouched', name: 'Unrelated empty', propositionIds: [], newLimit: 20, newToday: 0, due: 0 });
       h.state.revision++; h.notify(); await flush(); select(h, 'deck:d1'); select(h, 'deck:d2');
       click(h, 'Usuń zaznaczone'); const confirmation = document.querySelector('[role=dialog]');
-      assert.ok(confirmation.textContent.includes('2 cues will be deleted'));
+      assert.ok(confirmation.textContent.includes('ze wszystkich talii: 2'));
       confirmation.querySelector('input[type=checkbox]').checked = cleanup;
       click(h, 'Usuń', confirmation); await flush();
       const input = h.calls.findLast(([op]) => op === 'delete-content')[1];
@@ -924,7 +924,7 @@ test('preview Delete is destructive but only the explicit confirmation deletes a
     click(h, 'Usuń', preview);
     assert.equal(preview.isConnected, false);
     let confirmation = document.querySelector('[role=dialog]'); assert.equal(confirmation.getAttribute('aria-label'), 'Usunąć fiszki?');
-    assert.ok(confirmation.textContent.includes('Past review statistics are kept'));
+    assert.ok(confirmation.textContent.includes('Statystyki dawnych powtórek zostają'));
     assert.equal(mutations().length, 0); assert.equal(JSON.stringify(h.state), before);
     click(h, 'Anuluj', confirmation); assert.equal(mutations().length, 0); assert.equal(JSON.stringify(h.state), before);
     preview = openPreview(); click(h, 'Usuń', preview);

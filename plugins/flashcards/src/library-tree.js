@@ -128,7 +128,7 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
         const title = record.kind === 'deck' ? record.deck.name : record.kind === 'proposition' ? record.p.name : record.kind === 'cue' ? (record.cue.pending ? '[do zatwierdzenia] ' : '') + (record.cue.question.replace(/\s+/g, ' ').trim() || 'Fiszka') : 'Archiwizuj';
         label.textContent = title;
         label.title = record.kind === 'proposition' ? record.p.statement || title : record.kind === 'deck' ? 'Zmień nazwę talii' : title;
-        metadata.textContent = record.kind === 'proposition' ? `${record.p.cues.filter(c => !c.deleted).length} cues` : '';
+        metadata.textContent = record.kind === 'proposition' ? `fiszki: ${record.p.cues.filter(c => !c.deleted).length}` : '';
         if (draft) {
           label.hidden = draft.editing;
           if (draft.editing) { if (input.parentElement !== labelSlot) labelSlot.prepend(input); if (input.value !== draft.value) input.value = draft.value; }
@@ -147,7 +147,7 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
   }
   let tree = ctx.ui.mountTree(inner, { label: 'Biblioteka fiszek', header: 'Nazwa', rows: [], columns: [
     { key: 'propositions', header: 'Twierdzenia', width: '6.5rem', align: 'right' },
-    { key: 'due', header: 'Due', width: '3rem', align: 'right' },
+    { key: 'due', header: 'Do powtórki', width: '6rem', align: 'right' },
     { key: 'new', header: 'Nowe dziś', width: '6rem', align: 'right' },
   ] }, { signal });
   function render() {
@@ -185,7 +185,7 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
     }
     tree.update({ rows });
     for (const [key, refresh] of mounted) if (seen.has(key)) refresh();
-    empty.textContent = rows.length ? '' : query ? 'Brak pasujących fiszek.' : 'No flashcards yet. Pick knowledge or upload a file above to generate your first cues.';
+    empty.textContent = rows.length ? '' : query ? 'Brak pasujących fiszek.' : 'Nie masz jeszcze fiszek. Wybierz węzły wiedzy albo wczytaj plik powyżej, żeby wygenerować pierwsze.';
     empty.hidden = !!rows.length;
     onSelection(selection());
   }
