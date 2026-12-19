@@ -146,6 +146,11 @@ export function createReviewController({ ctx, signal, button, markdown, onRated 
           const result = await ctx.call("next-review", scope);
           if (pending.aborted) return;
           const cs = reset();
+          if (!result.ticket && result.limitReached) {
+            footer.append(el("p", "fc-review-meta", `Na dziś wystarczy: ${result.usedMinutes} z ${result.limitMinutes} min powtórek. Zostało kart: ${result.remaining}.`));
+            button(footer, "Chcę dłużej (+15 min)", async () => { try { await ctx.call("extend-time", { minutes: 15 }); } finally { void nextReview(); } }, cs);
+            return;
+          }
           if (!result.ticket) {
             footer.append(el("p", "fc-review-meta", result.nextDue ? `Brak kart do powtórki. Następna: ${new Date(result.nextDue).toLocaleString()}.` : "W tym wyborze nie ma kart do powtórki."));
             if (result.nextDue) {
@@ -158,6 +163,7 @@ export function createReviewController({ ctx, signal, button, markdown, onRated 
             }
             return;
           }
+          if (result.vacation) footer.append(el("p", "fc-review-meta", `Tryb urlopu: zaległe karty (${result.backlog}) wracają stopniowo, nowe karty poczekają.`));
           const ticket = result.ticket;
           const { answer, actions, error } = question(ticket, cs, result.remaining === undefined ? undefined : `Gotowe: ${result.remaining}`);
           let revealButton, retryButton, revealBusy = false, ratingBusy = false;

@@ -214,4 +214,11 @@ function isDue(schedule, now = Date.now(), startHour = 4) {
   return schedule.due <= now;
 }
 
-module.exports = { createSchedule, rate, preview, chooseCue, studyDay, dayBounds, isDue };
+// Fork: probability of recall right now (FSRS-6 forgetting curve); lower = closer to forgetting.
+function retrievability(schedule, now = Date.now()) {
+  if (!schedule || schedule.state === 0 || schedule.last_review == null || !(schedule.stability > 0)) return 1;
+  const t = Math.max(0, (now - schedule.last_review) / DAY);
+  return Math.pow(1 + FACTOR * t / schedule.stability, DECAY);
+}
+
+module.exports = { createSchedule, rate, preview, chooseCue, studyDay, dayBounds, isDue, retrievability };

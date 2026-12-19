@@ -1213,3 +1213,34 @@ test('settings validate atomically and model resolution fails explicitly without
   assert.equal(h.workers.starts, 0);
   assert.deepEqual(h.state().propositions, []);
 });
+
+test('fork: the daily review budget stops reviews after 30 minutes until "chcę dłużej" extends it', async t => {
+  const h = harness(t, graph()); await h.call('create-deck', { name: 'Budget' });
+  const deckId = h.state().decks[0].id;
+  await h.call('create-card', { deckId, name: 'Target', question: 'Q?', answer: 'A', requestId: 'budget-create' });
+  const file = path.join(h.directory, 'flashcards.json'), disk = JSON.parse(fs.readFileSync(file, 'utf8'));
+  disk.reviews.push({ id: 'old', requestId: 'old', ticketId: 'old', propositionId: 'x', cueId: 'x', rating: 3, at: Date.now() - 1000, before: {}, after: {}, introduced: false, deckIds: [], settings: disk.settings, durationMs: 30 * 60000 });
+  disk.revision++; fs.writeFileSync(file, JSON.stringify(disk)); h.activate();
+  const limited = await h.call('next-review');
+  assert.equal(limited.ticket, null); assert.equal(limited.limitReached, true); assert.equal(limited.limitMinutes, 30);
+  await h.call('extend-time', { minutes: 15 });
+  assert.ok((await h.call('next-review')).ticket, 'extension admits more reviews today');
+  await assert.rejects(h.call('save-settings', { dailyMinutes: 2 }), /od 5 do 600/);
+});
+
+test('fork: after days away, vacation mode serves the backlog and holds back new cards', async t => {
+  const h = harness(t, graph()); await h.call('create-deck', { name: 'Away' });
+  const deckId = h.state().decks[0].id;
+  const old = await h.call('create-card', { deckId, name: 'Old', question: 'Old?', answer: 'A', requestId: 'away-old' });
+  await h.call('create-card', { deckId, name: 'New', question: 'New?', answer: 'B', requestId: 'away-new' });
+  const file = path.join(h.directory, 'flashcards.json'), disk = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const day = 86400000, p = disk.propositions[old.propositionId];
+  Object.assign(p.schedule, { state: 2, stability: 3, difficulty: 5, due: Date.now() - 5 * day, last_review: Date.now() - 8 * day, scheduled_days: 3, reps: 2 });
+  p.firstReviewedAt = Date.now() - 10 * day;
+  disk.revision++; fs.writeFileSync(file, JSON.stringify(disk)); h.activate();
+  const first = await h.call('next-review');
+  assert.equal(first.vacation, true); assert.equal(first.backlog, 1); assert.equal(first.ticket.propositionId, old.propositionId);
+  await h.call('reveal-review', { ticketId: first.ticket.id });
+  await h.call('rate-review', { ticketId: first.ticket.id, rating: 3, requestId: 'away-rate' });
+  assert.ok((await h.call('next-review')).ticket, 'once the backlog is cleared, new cards come back');
+});

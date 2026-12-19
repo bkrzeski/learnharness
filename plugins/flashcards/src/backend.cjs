@@ -23,7 +23,7 @@ const reviewConfiguration = s => fingerprint({ retention: s.retention, learningS
 const fail = (message) => { throw new Error(message); };
 function requiredText(value, label) { if (typeof value !== 'string' || !value.trim()) fail(`${label} must not be blank.`); return value; }
 function validateSettings(patch, old) {
-  const allowed = new Set(['retention', 'learningSteps', 'relearningSteps', 'dayStart', 'chunkBudget', 'modelOverride', 'thinkingOverride']);
+  const allowed = new Set(['retention', 'learningSteps', 'relearningSteps', 'dayStart', 'chunkBudget', 'modelOverride', 'thinkingOverride', 'dailyMinutes']);
   for (const key of Object.keys(patch)) if (!allowed.has(key)) fail(`Unsupported setting: ${key}`);
   const s = { ...old, ...patch };
   if (s.thinkingOverride === null) delete s.thinkingOverride;
@@ -32,6 +32,7 @@ function validateSettings(patch, old) {
     if (!Array.isArray(s[key]) || !s[key].length || s[key].some((v, i, a) => !Number.isSafeInteger(v) || v < 1 || v >= 1440 || (i > 0 && v <= a[i - 1]))) fail('Use nonempty, increasing whole-minute steps shorter than one day.');
   }
   if (!Number.isInteger(s.dayStart) || s.dayStart < 0 || s.dayStart > 23) fail('Study-day start must be a whole hour from 0 to 23.');
+  if (s.dailyMinutes !== undefined && (!Number.isInteger(s.dailyMinutes) || s.dailyMinutes < 5 || s.dailyMinutes > 600)) fail('Dzienny limit powtórek musi być pełną liczbą minut od 5 do 600.');
   if (!Number.isSafeInteger(s.chunkBudget) || s.chunkBudget < 1) fail('Input budget must be a positive safe whole number.');
   if (s.modelOverride !== null && (!s.modelOverride || typeof s.modelOverride.provider !== 'string' || typeof s.modelOverride.id !== 'string')) fail('Invalid model override.');
   if (s.thinkingOverride !== undefined && !['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'].includes(s.thinkingOverride)) fail('Invalid thinking level.');
@@ -508,14 +509,36 @@ function activate(ctx) {
     else if (!scheduler.isDue(p.schedule, now, s.settings.dayStart)) fail('This proposition is not due.');
     return { t, p, c, s };
   }
+  // Fork: daily review time budget (default 30 min) with a "chcę dłużej" extension.
+  function reviewBudget(s, now) {
+    const { start, end } = scheduler.dayBounds(now, s.settings.dayStart), day = scheduler.studyDay(now, s.settings.dayStart);
+    const usedMs = s.reviews.reduce((sum, r) => sum + (r.at >= start && r.at < end ? (r.durationMs ?? 0) : 0), 0);
+    const extra = s.extraTime && s.extraTime.day === day ? s.extraTime.minutes : 0;
+    const limitMinutes = (s.settings.dailyMinutes ?? 30) + extra;
+    return { usedMs, limitMinutes, reached: usedMs >= limitMinutes * 60000 };
+  }
+  register('extend-time', ({ minutes = 15 } = {}) => {
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) fail('Nieprawidłowa liczba minut.');
+    const now = Date.now();
+    change(s => { const day = scheduler.studyDay(now, s.settings.dayStart); const prev = s.extraTime && s.extraTime.day === day ? s.extraTime.minutes : 0; s.extraTime = { day, minutes: prev + minutes }; });
+    return { ok: true };
+  });
   register('next-review', scope => {
     const s = store.get(), live = liveIds(s), now = Date.now();
     const selection = scopeIds(s, scope), used = counts(s, now);
     const candidates = selection.ids.map(id => s.propositions[id]).filter(p => p && live.has(p.id) && reviewCues(p, scope).length);
     const ready = candidates.filter(p => p.schedule.state !== 0 && scheduler.isDue(p.schedule, now, s.settings.dayStart));
-    ready.sort((a, b) => ((a.schedule.state === 1 || a.schedule.state === 3) ? 0 : 1) - ((b.schedule.state === 1 || b.schedule.state === 3) ? 0 : 1) || a.schedule.due - b.schedule.due);
+    // Fork: learning steps first, then the cards closest to being forgotten.
+    ready.sort((a, b) => ((a.schedule.state === 1 || a.schedule.state === 3) ? 0 : 1) - ((b.schedule.state === 1 || b.schedule.state === 3) ? 0 : 1) || scheduler.retrievability(a.schedule, now) - scheduler.retrievability(b.schedule, now) || a.schedule.due - b.schedule.due);
+    const budget = reviewBudget(s, now);
+    if (budget.reached && (ready.length || candidates.some(p => p.schedule.state === 0))) return { ticket: null, limitReached: true, usedMinutes: Math.round(budget.usedMs / 60000), limitMinutes: budget.limitMinutes, remaining: ready.length };
+    // Fork: vacation mode. After 2+ days away the backlog returns gradually:
+    // no new cards until it is cleared, and the daily time budget spreads it out.
+    const { start: todayStart } = scheduler.dayBounds(now, s.settings.dayStart);
+    const backlog = ready.filter(p => p.schedule.state === 2 && p.schedule.due < todayStart);
+    const vacation = backlog.length > 0 && Math.min(...backlog.map(p => p.schedule.due)) <= todayStart - 2 * 86400000;
     let p = ready[0], admittingDeckId = null;
-    if (!p) {
+    if (!p && !vacation) {
       for (const d of selection.decks) {
         if (used[d.id] >= d.newLimit) continue;
         p = candidates.find(p => p.schedule.state === 0 && d.propositionIds.includes(p.id));
@@ -539,8 +562,8 @@ function activate(ctx) {
     const active = reviewCues(p, scope);
     const chosen = ([1, 3].includes(p.schedule.state) && active.find(c => c.id === p.learningCueId)) || scheduler.chooseCue(active);
     const id = randomUUID();
-    tickets.set(id, { id, propositionId: p.id, cueId: chosen.id, version: p.version, settingsHash: reviewConfiguration(s.settings), day: scheduler.studyDay(now, s.settings.dayStart), scope: structuredClone(scope), admittingDeckId, revealed: false });
-    return { ticket: { id, propositionId: p.id, cueId: chosen.id, question: chosen.question, propositionName: p.name }, remaining };
+    tickets.set(id, { id, propositionId: p.id, cueId: chosen.id, version: p.version, settingsHash: reviewConfiguration(s.settings), day: scheduler.studyDay(now, s.settings.dayStart), scope: structuredClone(scope), admittingDeckId, revealed: false, createdAt: now });
+    return { ticket: { id, propositionId: p.id, cueId: chosen.id, question: chosen.question, propositionName: p.name }, remaining, ...(vacation ? { vacation: true, backlog: backlog.length } : {}) };
   });
   register('reveal-review', ({ ticketId }) => {
     const now = Date.now();
@@ -560,7 +583,7 @@ function activate(ctx) {
       p.schedule = scheduler.rate(before, rating, now, s.settings);
       p.learningCueId = [1, 3].includes(p.schedule.state) ? c.id : null;
       p.firstReviewedAt ??= now; c.latestRating = rating; c.lastReviewedAt = now; p.version++;
-      s.reviews.push({ id: randomUUID(), requestId, ticketId, propositionId: p.id, cueId: c.id, rating, at: now, before, after: p.schedule, introduced, deckIds: introduced ? memberships(s, p.id) : [], settings: structuredClone(s.settings) });
+      s.reviews.push({ id: randomUUID(), requestId, ticketId, propositionId: p.id, cueId: c.id, rating, at: now, before, after: p.schedule, introduced, deckIds: introduced ? memberships(s, p.id) : [], settings: structuredClone(s.settings), ...(t.createdAt ? { durationMs: Math.min(Math.max(0, now - t.createdAt), 5 * 60000) } : {}) });
     });
     tickets.delete(ticketId); return { ok: true };
   });
