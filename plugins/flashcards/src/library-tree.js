@@ -18,7 +18,7 @@ const settingsIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 
 const plusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
-export function mountLibraryTree({ ctx, container, signal, button, onReview, onPreview, onEdit, onDelete, onCreateCard, onCreateCue, onDeckSettings, onMemberships, onReorder, onRename, onSelection, onError }) {
+export function mountLibraryTree({ ctx, container, signal, button, onReview, onPreview, onEdit, onDelete, onCreateCard, onCreateCue, onDeckSettings, onMemberships, onReorder, onRename, onApprove, onSelection, onError }) {
   const viewport = el('div', 'fc-tree-viewport');
   const inner = el('div', 'fc-tree-inner');
   const empty = el('p', 'fc-muted');
@@ -66,7 +66,7 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
       { key: 'settings', label: 'Ustawienia talii', onSelect: run(() => onDeckSettings(record.deck)) },
     ]
       : kind === 'proposition' ? [{ key: 'memberships', label: 'Talie…', onSelect: run(() => onMemberships(record.p)) }]
-      : [{ key: 'edit', label: 'Edytuj', onSelect: run(() => onEdit(record.p, record.cue)) }, { key: 'delete', label: 'Usuń', disabled: ['running', 'cancelling'].includes(state.batch?.status), onSelect: run(() => onDelete(record.p, record.cue)) }];
+      : [...(record.cue.pending && onApprove ? [{ key: 'approve', label: 'Zatwierdź', onSelect: run(() => onApprove({ cueIds: [record.cue.id] })) }] : []), { key: 'edit', label: 'Edytuj', onSelect: run(() => onEdit(record.p, record.cue)) }, { key: 'delete', label: 'Usuń', disabled: ['running', 'cancelling'].includes(state.batch?.status), onSelect: run(() => onDelete(record.p, record.cue)) }];
     const ids = kind === 'deck' ? state.decks.map(d => d.id) : kind === 'proposition' ? deck.propositionIds.filter(id => state.propositions.some(p => p.id === id && !p.archived)) : p.cues.filter(c => !c.deleted).map(c => c.id);
     const id = kind === 'deck' ? deck.id : kind === 'proposition' ? p.id : cue.id;
     for (const direction of [-1, 1]) items.push({ key: direction === -1 ? 'up' : 'down', label: direction === -1 ? 'W górę' : 'W dół', disabled: !!query || ids.indexOf(id) + direction < 0 || ids.indexOf(id) + direction >= ids.length, onSelect: run(() => onReorder({ kind, id, ...(kind === 'proposition' ? { deckId: deck.id } : kind === 'cue' ? { propositionId: p.id } : {}), direction })) });
@@ -110,6 +110,8 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
         }, { signal: mountSignal });
         labelSlot.append(error);
         button(root, 'Powtórka', run(() => onReview({ deckIds: [record.deck.id] })), mountSignal, { size: 'xs', variant: 'outline' });
+        const pendingCount = state.propositions.filter(p => record.deck.propositionIds.includes(p.id)).reduce((n, p) => n + p.cues.filter(c => c.pending && !c.deleted).length, 0);
+        if (pendingCount && onApprove) button(root, `Zatwierdź nowe (${pendingCount})`, run(() => onApprove({ deckId: record.deck.id })), mountSignal, { size: 'xs', variant: 'outline' });
       } else if (record.kind === 'cue') {
         label.addEventListener('click', event => { event.stopPropagation(); onPreview(record.p, record.cue, record.archive); }, { signal: mountSignal });
       }
@@ -123,7 +125,7 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
         button(more, actionsLabel, () => { ctx.ui.openMenu(more, { label: actionsLabel, items: menuItems(record) }, { signal: mountSignal }); }, mountSignal, { icon: settingsIcon, iconOnly: true, size: 'icon-sm', variant: 'ghost', title: actionsLabel });
       }
       function refresh() {
-        const title = record.kind === 'deck' ? record.deck.name : record.kind === 'proposition' ? record.p.name : record.kind === 'cue' ? record.cue.question.replace(/\s+/g, ' ').trim() || 'Cue' : 'Archiwizuj';
+        const title = record.kind === 'deck' ? record.deck.name : record.kind === 'proposition' ? record.p.name : record.kind === 'cue' ? (record.cue.pending ? '[do zatwierdzenia] ' : '') + (record.cue.question.replace(/\s+/g, ' ').trim() || 'Fiszka') : 'Archiwizuj';
         label.textContent = title;
         label.title = record.kind === 'proposition' ? record.p.statement || title : record.kind === 'deck' ? 'Zmień nazwę talii' : title;
         metadata.textContent = record.kind === 'proposition' ? `${record.p.cues.filter(c => !c.deleted).length} cues` : '';

@@ -138,7 +138,19 @@ export function activate(ctx) {
     dialog(proposition ? 'Dodaj fiszkę' : 'Utwórz fiszkę', signal, ({ root, actions, signal: ds, run, close }) => {
       const name = proposition ? null : field(root, 'Nazwa', '');
       const { question, answer } = cueFields(root);
-      button(actions, 'Zapisz', run(async () => {
+      // Fork: Claude checks the card first; a second click saves anyway.
+      const feedback = el('p', 'fc-muted fc-card-check'); root.append(feedback);
+      let checkedKey = null;
+      button(actions, 'Sprawdź i zapisz', run(async () => {
+        const key = `${question.value}\u0000${answer.value}`;
+        if (checkedKey !== key) {
+          feedback.textContent = 'Claude sprawdza fiszkę…';
+          const verdict = await ctx.call('check-card', { question: question.value, answer: answer.value, name: proposition ? proposition.name : name.value });
+          if (ds.aborted) return;
+          checkedKey = key;
+          if (!verdict.ok) { feedback.textContent = `${verdict.feedback} Popraw fiszkę albo kliknij jeszcze raz, żeby zapisać mimo to.`; return; }
+          feedback.textContent = verdict.feedback;
+        }
         const created = await ctx.call(proposition ? 'create-cue' : 'create-card', {
           ...(proposition ? { propositionId: proposition.id } : { deckId: deck.id, name: name.value }),
           question: question.value, answer: answer.value, requestId,
@@ -289,6 +301,7 @@ export function activate(ctx) {
       onCreateCue: (p, deck) => createCard(deck, p, signal, created => revealCreatedCard(created, deck.id)),
       onDeckSettings: deck => editDeck(deck, signal), onMemberships: p => memberships(p, snapshot, signal),
       onReorder: input => mutate('reorder', input, signal), onRename: (id, name) => mutate('save-deck', { id, name }, signal),
+      onApprove: input => mutate('approve-cues', input, signal),
       onSelection: value => { selection = value; updateSelection(); }, onError: showError,
     });
     const revealDeck = (id, propositionId) => {

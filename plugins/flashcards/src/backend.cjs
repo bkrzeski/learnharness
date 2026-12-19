@@ -134,7 +134,7 @@ function activate(ctx) {
     alive(); const s = store.get(), live = liveIds(s), now = Date.now();
     const newCounts = counts(s, now);
     const propositions = Object.values(s.propositions).map(p => ({ ...p, memberships: memberships(s, p.id), archived: !live.has(p.id) }));
-    const decks = s.decks.map(d => ({ ...d, newToday: newCounts[d.id], due: propositions.filter(p => !p.archived && d.propositionIds.includes(p.id) && p.cues.some(c => !c.deleted) && p.schedule.state !== 0 && scheduler.isDue(p.schedule, now, s.settings.dayStart)).length }));
+    const decks = s.decks.map(d => ({ ...d, newToday: newCounts[d.id], due: propositions.filter(p => !p.archived && d.propositionIds.includes(p.id) && p.cues.some(c => !c.deleted && !c.pending) && p.schedule.state !== 0 && scheduler.isDue(p.schedule, now, s.settings.dayStart)).length }));
     const b = s.batches.at(-1);
     const batch = b ? { ...b, kind: b.kind ?? 'graph', chunks: b.chunks.map(c => {
       if (applicationErrors.has(c.id)) return { ...c, error: applicationErrors.get(c.id) };
@@ -170,7 +170,7 @@ function activate(ctx) {
             }
             const seen = new Set(p.cues.map(c => c.question.trim()));
             for (const card of row.cards) if (!seen.has(card.question.trim())) {
-              seen.add(card.question.trim()); p.cues.push({ id: randomUUID(), question: card.question, answer: card.answer, latestRating: null }); p.version++; added++;
+              seen.add(card.question.trim()); p.cues.push({ id: randomUUID(), question: card.question, answer: card.answer, latestRating: null, pending: true }); p.version++; added++;
             }
           }
         } else for (const row of task.result.propositions) {
@@ -184,7 +184,7 @@ function activate(ctx) {
             p = { id: row.propositionId, origin: 'graph', name: source.node.name, statement: source.node.statement, snapshot: source.node, cues: [], schedule: scheduler.createSchedule(), firstReviewedAt: null, learningCueId: null, version: 0 };
             s.propositions[p.id] = p; destination.propositionIds.push(p.id);
           }
-          if (p) for (const card of additions) { p.cues.push({ id: randomUUID(), question: card.question, answer: card.answer, latestRating: null }); p.version++; added++; }
+          if (p) for (const card of additions) { p.cues.push({ id: randomUUID(), question: card.question, answer: card.answer, latestRating: null, pending: true }); p.version++; added++; }
         }
         c.status = 'applied'; c.added = added; finishBatch(s, b);
       }, 'batch-changed');
@@ -489,7 +489,7 @@ function activate(ctx) {
     return { decks: ds, ids };
   }
   function reviewCues(p, scope) {
-    const active = p.cues.filter(c => !c.deleted);
+    const active = p.cues.filter(c => !c.deleted && !c.pending);
     if (scope.cueIds === undefined) return active;
     const pinned = [1, 3].includes(p.schedule.state) && active.find(c => c.id === p.learningCueId);
     // Do not switch away from an active learning cue just because it is unselected.
@@ -517,6 +517,33 @@ function activate(ctx) {
     const limitMinutes = (s.settings.dailyMinutes ?? 30) + extra;
     return { usedMs, limitMinutes, reached: usedMs >= limitMinutes * 60000 };
   }
+  // Fork: generated cards wait for approval before they enter reviews.
+  register('approve-cues', ({ cueIds, deckId } = {}) => {
+    change(s => {
+      const ids = Array.isArray(cueIds) ? new Set(cueIds) : null, d = deckId ? deck(s, deckId) : null;
+      if (!ids && !d) fail('Wskaż fiszki albo talię do zatwierdzenia.');
+      for (const p of Object.values(s.propositions)) {
+        if (d && !d.propositionIds.includes(p.id)) continue;
+        let touched = false;
+        for (const c of p.cues) if (c.pending && !c.deleted && (!ids || ids.has(c.id))) { delete c.pending; touched = true; }
+        if (touched) p.version++;
+      }
+    });
+    return view();
+  });
+  // Fork: Claude checks a hand-written card before it is saved.
+  register('check-card', async ({ question, answer, name }) => {
+    requiredText(question, 'Question'); requiredText(answer, 'Answer');
+    const { spec } = await resolveModel(store.get().settings);
+    const system = 'Sprawdzasz fiszkę napisaną przez ucznia. Oceń: czy odpowiedź jest merytorycznie poprawna, czy pytanie jest jednoznaczne i ma jedną dobrą odpowiedź, czy fiszka sprawdza jedną rzecz, czy da się ją powtarzać bez kontekstu. Bądź surowy, ale krótki. Odpowiedz WYŁĄCZNIE JSON-em: {"ok": true|false, "feedback": "1–3 zdania po polsku: co poprawić albo dlaczego jest dobra"}.';
+    const user = `${name ? `Temat: ${name}\n` : ''}Pytanie:\n${question}\n\nOdpowiedź:\n${answer}`;
+    const message = await ctx.inference.complete({ model: spec, purpose: 'user', context: { systemPrompt: system, messages: [{ role: 'user', content: user, timestamp: Date.now() }] } });
+    if (message.stopReason === 'error' || message.stopReason === 'aborted') fail(message.errorMessage || 'Nie udało się sprawdzić fiszki.');
+    const text = (message.content || []).filter(part => part.type === 'text').map(part => part.text).join('');
+    const match = text.match(/\{[\s\S]*\}/);
+    try { const parsed = JSON.parse(match ? match[0] : text); return { ok: parsed.ok === true, feedback: String(parsed.feedback || '').slice(0, 1000) }; }
+    catch { return { ok: false, feedback: text.trim().slice(0, 1000) || 'Brak odpowiedzi modelu.' }; }
+  });
   register('extend-time', ({ minutes = 15 } = {}) => {
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) fail('Nieprawidłowa liczba minut.');
     const now = Date.now();

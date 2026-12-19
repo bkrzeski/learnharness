@@ -109,7 +109,12 @@ function harness(t, initialGraph = graph('p1')) {
     await h.call('start-generation', { preflightId: plan.id, requestId }); await flush();
     return { plan, batch: h.state().batch, tasks: h.state().batch.chunks.map(c => workers.service.list().find(t => t.requestId === c.requestId)) };
   };
-  h.complete = async (task, value, status) => { workers.complete(task.id, value, status); await flush(); };
+  h.complete = async (task, value, status) => { workers.complete(task.id, value, status); await flush(); await h.approvePending(); };
+  // Fork: generated cards wait for approval; most tests exercise approved cards.
+  h.approvePending = async () => {
+    const ids = Object.values(h.disk().propositions).flatMap(p => p.cues.filter(c => c.pending).map(c => c.id));
+    if (ids.length) await h.call('approve-cues', { cueIds: ids });
+  };
   h.generate = async (...rows) => {
     const tasks = await h.start(rows.map(row => row.propositionId));
     for (const task of tasks) await h.complete(task, result(...rows.filter(row => task.input.targets.includes(row.propositionId))));
@@ -1243,4 +1248,16 @@ test('fork: after days away, vacation mode serves the backlog and holds back new
   await h.call('reveal-review', { ticketId: first.ticket.id });
   await h.call('rate-review', { ticketId: first.ticket.id, rating: 3, requestId: 'away-rate' });
   assert.ok((await h.call('next-review')).ticket, 'once the backlog is cleared, new cards come back');
+});
+
+test('fork: generated cards wait for approval before they can be reviewed', async t => {
+  const h = harness(t);
+  h.approvePending = async () => {};
+  await h.generate(cards('p1', 'A cue'));
+  const cue = h.disk().propositions.p1.cues[0];
+  assert.equal(cue.pending, true);
+  assert.equal((await h.call('next-review')).ticket, null, 'pending cards are not reviewed');
+  await h.call('approve-cues', { cueIds: [cue.id] });
+  assert.equal(h.disk().propositions.p1.cues[0].pending, undefined);
+  assert.ok((await h.call('next-review')).ticket);
 });

@@ -116,7 +116,7 @@ test('deck plus creates a named target and first cue together using the existing
     const [name, question, answer] = dialog.querySelectorAll('.fc-field .fc-input');
     change(name, 'My handwritten target'); change(question, 'A **question**?'); change(answer, '$x=1$');
     assert.equal(operationCalls(h, 'create-card').length, 0);
-    click(h, 'Zapisz', dialog); await flush();
+    click(h, 'Sprawdź i zapisz', dialog); await flush();
     assert.ok(!document.querySelector('[role=dialog]'));
     const input = operationCalls(h, 'create-card')[0][1];
     assert.equal(input.deckId, 'd2'); assert.equal(input.name, 'My handwritten target'); assert.equal(input.question, 'A **question**?'); assert.equal(input.answer, '$x=1$'); assert.ok(input.requestId);
@@ -140,7 +140,7 @@ test('target plus adds only a question and answer, preserving the target and sho
     const dialog = document.querySelector('[role=dialog]'); assert.equal(dialog.getAttribute('aria-label'), 'Dodaj fiszkę');
     assert.deepEqual([...dialog.querySelectorAll('.fc-label')].map(node => node.textContent), ['Pytanie (Markdown)', 'Odpowiedź (Markdown)']);
     const [question, answer] = dialog.querySelectorAll('textarea'); change(question, 'Another question'); change(answer, 'Another answer');
-    click(h, 'Zapisz', dialog); await flush();
+    click(h, 'Sprawdź i zapisz', dialog); await flush();
     const input = operationCalls(h, 'create-cue')[0][1]; assert.equal(input.propositionId, 'p1'); assert.equal(input.name, undefined); assert.ok(input.requestId);
     const p = h.state.propositions[0]; assert.equal(p.cues.length, before.cues.length + 1);
     for (const key of ['id', 'name', 'memberships', 'schedule']) assert.deepEqual(p[key], before[key]);
@@ -155,10 +155,10 @@ test('manual editor cancellation creates nothing and rejected blank saves retain
     click(h, 'Anuluj', dialog); await flush(); assert.equal(operationCalls(h, 'create-card').length, 0);
     click(h, 'Utwórz fiszkę', rowNode(h, 'deck:d2')); dialog = document.querySelector('[role=dialog]');
     const fields = [...dialog.querySelectorAll('.fc-input')]; change(fields[0], 'Keep my draft');
-    click(h, 'Zapisz', dialog); await flush();
+    click(h, 'Sprawdź i zapisz', dialog); await flush();
     assert.ok(dialog.querySelector('[role=alert]').textContent.includes('blank')); assert.equal(fields[0].value, 'Keep my draft');
     assert.equal(h.state.propositions.length, 1); assert.equal(h.state.decks[1].propositionIds.length, 0);
-    change(fields[1], 'Question'); change(fields[2], 'Answer'); click(h, 'Zapisz', dialog); await flush();
+    change(fields[1], 'Question'); change(fields[2], 'Answer'); click(h, 'Sprawdź i zapisz', dialog); await flush();
     assert.equal(h.state.propositions.length, 2); assert.ok(!document.querySelector('[role=dialog]'));
   } finally { h.dispose(); }
 });
@@ -174,9 +174,9 @@ test('manual save retries reuse their request ID after a lost accepted response 
     };
     click(h, 'Utwórz fiszkę', rowNode(h, 'deck:d2')); const dialog = document.querySelector('[role=dialog]');
     const fields = [...dialog.querySelectorAll('.fc-input')]; ['Target', 'Question', 'Answer'].forEach((value, i) => change(fields[i], value));
-    click(h, 'Zapisz', dialog); await flush();
+    click(h, 'Sprawdź i zapisz', dialog); await flush();
     assert.equal(h.state.propositions.length, 2); assert.equal(fields[1].value, 'Question'); assert.ok(dialog.querySelector('[role=alert]').textContent.includes('lost response'));
-    click(h, 'Zapisz', dialog); await flush();
+    click(h, 'Sprawdź i zapisz', dialog); await flush();
     const calls = operationCalls(h, 'create-card'); assert.equal(calls.length, 2); assert.equal(calls[0][1].requestId, calls[1][1].requestId);
     assert.equal(h.state.propositions.length, 2); assert.ok(!document.querySelector('[role=dialog]'));
   } finally { h.dispose(); }
@@ -187,7 +187,7 @@ test('late manual-save responses do not close a newer editor or navigate after t
   try {
     openAll(h); const pending = deferred(); h.overrides['create-cue'] = () => pending.promise;
     click(h, 'Dodaj fiszkę', rowNode(h, 'deck:d1:p:p1')); const old = document.querySelector('[role=dialog]');
-    const [question, answer] = old.querySelectorAll('textarea'); change(question, 'Question'); change(answer, 'Answer'); click(h, 'Zapisz', old); await flush();
+    const [question, answer] = old.querySelectorAll('textarea'); change(question, 'Question'); change(answer, 'Answer'); click(h, 'Sprawdź i zapisz', old); await flush();
     click(h, 'Anuluj', old); click(h, 'Utwórz fiszkę', rowNode(h, 'deck:d2')); const newer = document.querySelector('[role=dialog]');
     const search = h.app.querySelector('input[type=search]'); search.value = 'preserve search';
     pending.resolve({ state: structuredClone(h.state), propositionId: 'p1', cueId: 'late' }); await flush();
@@ -1343,3 +1343,19 @@ if (process.env.FLASHCARDS_BROWSER_FIXTURE) {
   const html = '<!doctype html><html><head><meta charset="utf-8"><style>' + fs.readFileSync(path.join(__dirname, '../src/styles.css'), 'utf8') + '</style></head><body><script type="module">' + source + '\nwindow.h = (' + fixture.toString() + ')(document); activate(window.h.ctx); window.h.mount();</script></body></html>';
   fs.writeFileSync(process.env.FLASHCARDS_BROWSER_FIXTURE, html);
 }
+
+test('fork: Claude feedback on a weak hand-written card blocks the first save, a second click saves anyway', async () => {
+  const h = await setup();
+  try {
+    h.overrides['check-card'] = () => ({ ok: false, feedback: 'Odpowiedź jest niepełna.' });
+    click(h, 'Utwórz fiszkę', rowNode(h, 'deck:d2'));
+    const dialog = document.querySelector('[role=dialog]');
+    const [name, question, answer] = dialog.querySelectorAll('.fc-field .fc-input');
+    change(name, 'Target'); change(question, 'Q?'); change(answer, 'A');
+    click(h, 'Sprawdź i zapisz', dialog); await flush();
+    assert.equal(operationCalls(h, 'create-card').length, 0);
+    assert.ok(dialog.textContent.includes('Odpowiedź jest niepełna.'));
+    click(h, 'Sprawdź i zapisz', dialog); await flush();
+    assert.equal(operationCalls(h, 'create-card').length, 1);
+  } finally { h.dispose(); }
+});
