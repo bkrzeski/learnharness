@@ -74,7 +74,7 @@ function activate(ctx) {
     recall = text(recall, 'Odtworzenie', 10000);
     const expected = set.lines.slice(0, upto).map((line, i) => `${i + 1}. ${line.text}${line.own ? ` (uczeń ujął to tak: ${line.own})` : ''}`).join('\n');
     const reply = await ask(
-      'Sprawdzasz odtworzenie z pamięci w technice stacking. Uczeń miał odtworzyć linijki po kolei, własnymi słowami. Liczy się sens, nie dosłowne brzmienie. Bądź surowy wobec pominięć i błędów merytorycznych, łagodny wobec słów. Odpowiedz WYŁĄCZNIE JSON-em: {"missing":[numery pominiętych linijek],"wrong":[numery linijek z błędem],"feedback":"1–3 zdania po polsku: co pominął lub pomylił"}.',
+      'Sprawdzasz odtworzenie z pamięci w technice stacking. Uczeń miał odtworzyć linijki po kolei, własnymi słowami. Liczy się sens, nie dosłowne brzmienie. Bądź surowy wobec pominięć i błędów merytorycznych, łagodny wobec słów. Odpowiedz WYŁĄCZNIE JSON-em: {"missing":[numery pominiętych linijek],"wrong":[numery linijek z błędem],"feedback":"1–3 zdania po polsku, zwracaj się do ucznia na „ty”: co pominąłeś lub pomyliłeś"}.',
       `Linijki do odtworzenia:\n${expected}\n\nOdtworzenie ucznia:\n${recall}`);
     let verdict;
     try { verdict = parseJson(reply); } catch { verdict = { missing: [], wrong: [], feedback: reply.trim() || 'Brak oceny.', unparsed: true }; }

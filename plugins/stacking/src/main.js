@@ -84,6 +84,7 @@ export function activate(ctx) {
     }
     function renderRecall(set) {
       const n = set.lines.length, upto = Math.min(set.reached + 1, n);
+      const range = k => k === 1 ? 'linijkę 1' : `linijki 1–${k}`;
       if (set.reached >= n) {
         const done = el('div', 'st-card');
         done.append(el('p', 'st-line', `Całość odtworzona: ${n}/${n} linijek.`), el('p', '', 'Zrób teraz przerwę, około 10 minut. Potem możesz odtworzyć całość jeszcze raz albo przenieść linijki do Fiszek, żeby wracały w powtórkach.'));
@@ -93,9 +94,9 @@ export function activate(ctx) {
         if (set.sentAt) done.append(el('p', 'st-muted', 'Wysłane. W Fiszkach kliknij „Importuj ze Stackingu”, a potem zatwierdź nowe karty.'));
         body.append(done); return;
       }
-      body.append(el('p', 'st-muted', `Krok 2: odtwórz z pamięci linijki 1–${upto} po kolei, własnymi słowami. Możesz pisać albo dyktować.`));
+      body.append(el('p', 'st-muted', `Krok 2: odtwórz z pamięci ${range(upto)} po kolei, własnymi słowami. Możesz pisać albo dyktować.`));
       const card = el('div', 'st-card');
-      const input = area(card, `Linijki 1–${upto}`, recall, value => { recall = value; }, 6);
+      const input = area(card, upto === 1 ? 'Linijka 1' : `Linijki 1–${upto}`, recall, value => { recall = value; }, 6);
       const actions = el('div', 'st-toolbar'); card.append(actions);
       if (typeof ctx.ui.mountDictation === 'function') {
         const slot = el('span', 'st-button'); actions.append(slot);
@@ -110,7 +111,7 @@ export function activate(ctx) {
       body.append(card);
       if (lastResult) {
         const box = el('div', `st-card ${lastResult.ok ? 'st-ok' : 'st-bad'}`);
-        box.append(el('p', 'st-line', lastResult.ok ? `Dobrze, linijki 1–${lastResult.upto} są. ${lastResult.upto < n ? 'Dokładamy następną.' : ''}` : 'Jeszcze nie.'));
+        box.append(el('p', 'st-line', lastResult.ok ? `Dobrze, ${lastResult.upto === 1 ? 'linijka 1 jest' : `linijki 1–${lastResult.upto} są`}. ${lastResult.upto < n ? 'Dokładamy następną.' : ''}` : 'Jeszcze nie.'));
         if (lastResult.missing.length) box.append(el('p', '', `Pominięte: ${lastResult.missing.join(', ')}`));
         if (lastResult.wrong.length) box.append(el('p', '', `Z błędem: ${lastResult.wrong.join(', ')}`));
         if (lastResult.feedback) box.append(el('p', '', lastResult.feedback));
