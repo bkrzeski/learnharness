@@ -1,0 +1,57 @@
+.pl-root { padding: 16px 20px 40px; max-width: 980px; margin: 0 auto; color: var(--foreground, inherit); font-size: 15px; line-height: 1.55; }
+.pl-root .pl-title { font-size: 22px; font-weight: 700; margin: 4px 0 6px; }
+.pl-root .pl-subtitle { font-size: 16px; font-weight: 700; margin: 26px 0 4px; border-bottom: 1px solid var(--border, #8885); padding-bottom: 2px; }
+.pl-root .pl-muted, .pl-palette-list .pl-muted { color: var(--muted-foreground, #888); font-size: 13px; }
+.pl-root .pl-error { color: var(--destructive, #dc5555); white-space: pre-wrap; }
+.pl-root .pl-error:empty { display: none; }
+.pl-root .pl-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.pl-root .pl-button { display: inline-flex; }
+.pl-input { border: 1px solid var(--border, #8886); border-radius: var(--radius-sm, 0); padding: 6px 8px; background: var(--background, transparent); color: inherit; font: inherit; min-width: 260px; }
+.pl-root .pl-crumbs { margin: 6px 0 12px; }
+.pl-crumb { background: none; border: 0; padding: 0; color: var(--primary, #0000ee); text-decoration: underline; cursor: pointer; font: inherit; }
+/* Cabinets: a box with a label plate and drawer fronts. */
+.pl-root .pl-cabinets { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.pl-root .pl-cabinet { display: flex; flex-direction: column; gap: 6px; text-align: left; border: 2px solid var(--foreground, #333); border-radius: var(--radius-md, 2px); padding: 10px; background: var(--card, transparent); color: inherit; font: inherit; cursor: pointer; }
+.pl-root .pl-cabinet:hover, .pl-root .pl-drawer:hover { border-color: var(--primary, #0000ee); }
+.pl-root .pl-plate { display: inline-block; align-self: flex-start; font-family: Georgia, 'Liberation Serif', serif; font-weight: 700; border: 1px solid var(--border, #8888); background: var(--muted, #f3f3f3); padding: 1px 8px; }
+.pl-root .pl-cabinet-drawers { display: flex; flex-direction: column; gap: 4px; }
+.pl-root .pl-mini-drawer { display: flex; align-items: center; justify-content: center; height: 22px; border: 1px solid var(--border, #8886); position: relative; }
+.pl-root .pl-mini-drawer::after { content: ''; position: absolute; right: 8px; width: 14px; height: 3px; border: 1px solid var(--muted-foreground, #999); border-radius: 2px; }
+.pl-root .pl-mini-label { font-size: 11px; color: var(--muted-foreground, #888); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 75%; }
+.pl-root .pl-drawer { display: grid; grid-template-columns: minmax(160px, 1fr) 40px 90px 140px; align-items: center; gap: 12px; width: 100%; text-align: left; border: 2px solid var(--foreground, #333); border-radius: var(--radius-md, 2px); padding: 10px 12px; margin: 0 0 8px; background: var(--card, transparent); color: inherit; font: inherit; cursor: pointer; }
+.pl-root .pl-handle { width: 34px; height: 8px; border: 2px solid var(--muted-foreground, #999); border-radius: 4px; }
+.pl-root .pl-bar { display: inline-block; width: 100%; min-width: 80px; height: 8px; background: var(--muted, #8882); position: relative; }
+.pl-root .pl-bar-fill { position: absolute; inset: 0 auto 0 0; }
+.pl-root .pl-card { border: 1px solid var(--border, #8886); border-left: 4px solid var(--border, #8886); padding: 10px 12px; margin: 10px 0; background: var(--card, transparent); }
+.pl-root .pl-card-head { display: grid; grid-template-columns: 1fr 140px; gap: 12px; align-items: center; }
+.pl-root .pl-card-title { font-weight: 700; }
+.pl-root .pl-concepts { columns: 2; margin: 6px 0; padding-left: 0; list-style: none; font-size: 14px; }
+.pl-root .pl-concepts li { break-inside: avoid; display: flex; gap: 6px; align-items: baseline; }
+.pl-root .pl-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+/* Statistics */
+.pl-root .pl-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.pl-root .pl-tile { display: flex; flex-direction: column; border: 1px solid var(--border, #8886); padding: 8px 10px; }
+.pl-root .pl-tile-value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pl-root .pl-heatmap { width: 100%; max-width: 820px; }
+.pl-root .pl-heat-on { fill: var(--primary, #0000ee); }
+.pl-root .pl-heat-off { fill: var(--muted, #8882); }
+.pl-root .pl-chart { width: 100%; max-width: 460px; }
+.pl-root .pl-axis { font-size: 10px; fill: var(--muted-foreground, #888); }
+.pl-root .pl-grid { stroke: var(--border, #8884); stroke-width: 1; }
+.pl-root .pl-ideal { stroke: var(--muted-foreground, #888); stroke-dasharray: 4 3; }
+.pl-root .pl-point { fill: var(--primary, #0000ee); fill-opacity: 0.75; }
+.pl-root .pl-line { fill: none; stroke: var(--primary, #0000ee); stroke-width: 2; }
+/* Glossary */
+.pl-root .pl-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.pl-root .pl-table th, .pl-root .pl-table td { border-bottom: 1px solid var(--border, #8884); padding: 5px 8px; text-align: left; vertical-align: top; }
+.pl-root .pl-term { font-weight: 700; }
+.pl-root .pl-en { font-style: italic; }
+/* Palette */
+.pl-palette-input { width: 100%; margin-bottom: 8px; }
+.pl-palette-list { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; }
+.pl-palette-item { display: flex; justify-content: space-between; gap: 12px; text-align: left; background: none; border: 0; padding: 6px 8px; color: inherit; font: inherit; cursor: pointer; }
+.pl-palette-item.pl-active, .pl-palette-item:hover { background: var(--accent, #8882); }
+/* Focus timer */
+.pl-focus { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 10px; border: 2px solid var(--foreground, #333); background: var(--background, #fff); color: var(--foreground, #111); padding: 6px 10px; font-size: 14px; }
+.pl-focus-clock { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pl-focus-btn { border: 1px solid var(--border, #8888); background: none; color: inherit; font: inherit; padding: 2px 8px; cursor: pointer; }

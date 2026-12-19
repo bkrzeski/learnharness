@@ -1,0 +1,12 @@
+{
+  "apiVersion": 1,
+  "id": "pulpit",
+  "name": "Pulpit",
+  "icon": "archive",
+  "version": "0.1.0",
+  "minAppVersion": "0.4.1",
+  "description": "Szafa z szufladami (tematy układane automatycznie, kolor = opanowanie), statystyki nauki z heatmapą, kalibracja pewności, krzywa zapominania, słowniczek PL/EN, paleta poleceń i tryb skupienia z Pomodoro.",
+  "main": "main.js",
+  "backend": "backend.cjs",
+  "styles": "styles.css"
+}
