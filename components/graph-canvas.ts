@@ -148,6 +148,8 @@ export interface CanvasData {
 	impLinks?: ReadonlyArray<{ id: string; premises: ReadonlyArray<string>; conclusion: string }>;
 	clusters: CanvasCluster[];
 	colors: CanvasColors;
+	/** Fork: per-node fill overriding colors.node (mastery colouring). */
+	nodeTint?: Readonly<Record<string, string>>;
 	/** Body font family (labels must match the app typography). */
 	fontFamily: string;
 }
@@ -1693,6 +1695,16 @@ export class GraphCanvasRenderer {
 		// 4. Nodes: one cached Path2D, one fill.
 		ctx.fillStyle = data.colors.node;
 		ctx.fill(this.nodesPath);
+		if (data.nodeTint) {
+			for (const [id, color] of Object.entries(data.nodeTint)) {
+				const n = this.nodeById.get(id);
+				if (!n || (this.visible && !this.visible.has(id))) continue;
+				ctx.fillStyle = color;
+				ctx.beginPath();
+				ctx.arc(n.x, n.y, this.world.nodeR, 0, Math.PI * 2);
+				ctx.fill();
+			}
+		}
 
 		// 6. Node labels — one global gate, faded together. World-scaled
 		// with the graph (they grow as you zoom in, Obsidian-style).

@@ -978,6 +978,16 @@ export function GraphView({
 	const cardRef = useRef<HTMLDivElement | null>(null);
 	const { resolvedMode, colors } = useAppearance();
 	const [snapshot, setSnapshot] = useState<GraphSnapshot | null>(null);
+	// Fork: Fiszki recall probability per node, refreshed with each snapshot.
+	const [mastery, setMastery] = useState<Record<string, number> | null>(null);
+	useEffect(() => {
+		if (!snapshot) return;
+		let live = true;
+		fetch("/api/graph/mastery").then((r) => (r.ok ? r.json() : null)).then((v: { nodes?: Record<string, number> } | null) => {
+			if (live && v?.nodes) setMastery(Object.keys(v.nodes).length ? v.nodes : null);
+		}).catch(() => {});
+		return () => { live = false; };
+	}, [snapshot]);
 	// Until the first successful /api/graph answer, the graph is unknown, not empty.
 	const [loadFailed, setLoadFailed] = useState(false);
 	const [selected, setSelected] = useState<Selection | null>(null);
@@ -1460,10 +1470,11 @@ export function GraphView({
 				hoverText: tokenHex("--foreground"),
 				clusterLightness: CLUSTER_LIGHTNESS[resolvedMode],
 			},
+			...(mastery ? { nodeTint: Object.fromEntries(Object.entries(mastery).map(([id, r]) => [id, `hsl(${Math.round(Math.max(0, Math.min(1, (r - 0.5) / 0.45)) * 120)} 65% 45%)`])) } : {}),
 			// Match the app typography (Geist via the body's stack).
 			fontFamily: getComputedStyle(document.body).fontFamily,
 		});
-	}, [snapshot, isEmpty, resolvedMode, colors]);
+	}, [snapshot, isEmpty, resolvedMode, colors, mastery]);
 
 	// Feed #2 — settings: just marks the frame dirty. No rebuild, no
 	// re-layout, no camera touch (the whole point of the new renderer).
