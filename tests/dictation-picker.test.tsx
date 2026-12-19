@@ -311,12 +311,12 @@ test("choosing Parakeet saves one engine, offers an explicit download, and locks
 	assert.match(select.textContent!, /Parakeet/);
 	assert.equal(f.state.record.dictation?.engine, "parakeet");
 	const group = byTest("group-dictation");
-	assert.match(group.textContent!, /Download.*670 MB/);
-	assert.match(group.textContent!, /Automatic/);
+	assert.match(group.textContent!, /Pobierz.*670 MB/);
+	assert.match(group.textContent!, /Automatyczny|Automatic/);
 	assert.equal(group.querySelector('[data-testid="key-deepgram_api_key"]'), null);
 	await act(async () => { setDictationActive(true); });
 	assert.equal(select.disabled, true);
-	const download = [...group.querySelectorAll('button')].find(button => button.textContent === "Download")!;
+	const download = [...group.querySelectorAll('button')].find(button => button.textContent === "Pobierz")!;
 	assert.equal(download.disabled, true);
 });
 
@@ -430,5 +430,5 @@ for (const engine of ["openai", "groq", "custom"] as const) test(`${engine} show
 	await click(trigger());
 	await click(byTest("dictation-language-multi"));
 	assert.equal(f.state.record.dictation?.language, "multi");
-	assert.match(trigger().textContent!, /Automatic/);
+	assert.match(trigger().textContent!, /Automatyczny|Automatic/);
 });

@@ -92,7 +92,7 @@ it("Start expanded: three switches that write the appearance section and apply l
 				<SettingsDialogBody initialSection="appearance" onClose={() => {}} /><ThinkingBlock testId="thinking" text="my thought" /><AnsweredCard answer={answer} />
 			</AppearanceProvider></InteractionLayersProvider>,
 		));
-		assert.ok(document.body.textContent?.includes("Start expanded"));
+		assert.ok(document.body.textContent?.includes("Rozwinięte na starcie"));
 		assert.deepEqual(rowLabels(), ["Your thinking", "Why explanations", "Agent thinking"]);
 		assert.deepEqual(["Your thinking", "Why explanations", "Agent thinking"].map(label => toggle(label).getAttribute("aria-checked")), ["true", "false", "false"]);
 		assert.ok(!document.body.textContent?.includes("Innermost orbit."));

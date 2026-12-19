@@ -68,12 +68,12 @@ import { NativeSubscriptionUIProvider } from "./subscription-connections.tsx";
  *  prose is out; only the keyboard note stays (storage location is a
  *  real question users ask). */
 const SECTIONS = [
-	{ id: "keys", label: "Providers", icon: KeyIcon },
-	{ id: "agent", label: "Agent", icon: BotIcon },
-	{ id: "appearance", label: "Appearance", icon: PaletteIcon },
-	{ id: "graph", label: "Graph", icon: WaypointsIcon },
-	{ id: "keyboard", label: "Keyboard", icon: KeyboardIcon, hint: "Stored on this device" },
-	{ id: "general", label: "General", icon: SettingsIcon },
+	{ id: "keys", label: "Modele", icon: KeyIcon },
+	{ id: "agent", label: "Nauczyciel", icon: BotIcon },
+	{ id: "appearance", label: "Wygląd", icon: PaletteIcon },
+	{ id: "graph", label: "Graf wiedzy", icon: WaypointsIcon },
+	{ id: "keyboard", label: "Klawiatura", icon: KeyboardIcon, hint: "Zapisane na tym urządzeniu" },
+	{ id: "general", label: "Ogólne", icon: SettingsIcon },
 ] as const;
 type SectionId = (typeof SECTIONS)[number]["id"] | "plugins" | "core-plugins" | `plugin:${string}`;
 
@@ -265,8 +265,8 @@ export function SettingsDialogBody({
 	const selected = missingPlugin ? management : active;
 	const navSections: ({ id: SectionId; label: string } & ({ icon: LucideIcon } | { plugin: PluginInfo }))[] = [
 		...SECTIONS,
-		{ id: "core-plugins", label: "Core plugins", icon: PlugIcon },
-		{ id: "plugins", label: "Community plugins", icon: PuzzleIcon },
+		{ id: "core-plugins", label: "Wtyczki", icon: PlugIcon },
+		{ id: "plugins", label: "Wtyczki społeczności", icon: PuzzleIcon },
 		...enabledPlugins.map(({ info }) => ({ id: `plugin:${info.id}` as const, label: info.manifest?.name ?? info.id, plugin: info })),
 	];
 
@@ -413,10 +413,10 @@ export function SettingsDialogBody({
 		>
 			{/* Header — the app's quiet CMU title language. */}
 			<header className="flex h-15 shrink-0 items-center gap-3 border-b border-border px-5">
-				<h2 className="font-title text-2xl tracking-tight">Settings</h2>
+				<h2 className="font-title text-2xl tracking-tight">Ustawienia</h2>
 				<Hint
 						// Esc closes through the shared interaction owner.
-						label="Close"
+						label="Zamknij"
 						binding="escape"
 						side="left"
 					>
@@ -506,7 +506,7 @@ export function SettingsDialogBody({
 						<div>
 							{active === "general" && (
 								<SettingsSection
-									title="General"
+									title="Ogólne"
 									testid="section-general"
 								>
 									<UpdateSettings
@@ -518,13 +518,13 @@ export function SettingsDialogBody({
 								</SettingsSection>
 							)}
 							{active === "keys" && (
-								<SettingsSection title="Providers" testid="section-keys">
+								<SettingsSection title="Modele" testid="section-keys">
 									<KeysSection initialRow={initialRow ?? undefined} />
 								</SettingsSection>
 							)}
 							{active === "agent" && (
 								<SettingsSection
-									title="Agent"
+									title="Nauczyciel"
 									testid="section-agent"
 								>
 									<AgentSection
@@ -548,7 +548,7 @@ export function SettingsDialogBody({
 							)}
 							{active === "appearance" && (
 								<SettingsSection
-									title="Appearance"
+									title="Wygląd"
 									testid="section-appearance"
 								>
 									<AppearanceSection
@@ -562,7 +562,7 @@ export function SettingsDialogBody({
 							)}
 							{active === "graph" && (
 								<SettingsSection
-									title="Graph"
+									title="Graf wiedzy"
 									testid="section-graph"
 								>
 									<GraphSection
@@ -575,8 +575,8 @@ export function SettingsDialogBody({
 							)}
 							{active === "keyboard" && (
 								<SettingsSection
-									title="Keyboard"
-									hint="Stored on this device"
+									title="Klawiatura"
+									hint="Zapisane na tym urządzeniu"
 									testid="section-keyboard"
 								>
 									<KeyboardSection />

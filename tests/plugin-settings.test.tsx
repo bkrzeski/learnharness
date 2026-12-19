@@ -168,7 +168,7 @@ it("dedicated plugin settings pages cover schema/custom/empty/loading/error, dee
 		assert.equal(updateBlock()?.textContent, "Version 1.0.0", "Core only gets the installed version");
 		assert.ok(page()?.textContent?.indexOf("Version 1.0.0")! < page()?.textContent?.indexOf("Feature enabled")!, "host details precede author settings");
 		const nav = document.querySelector('[data-testid="settings-nav"]')!;
-		assert.deepEqual([...nav.querySelectorAll("button")].map(button => button.textContent), ["Providers", "Agent", "Appearance", "Graph", "Keyboard", "General", "Core plugins", "Community plugins", "Plugin schema", "Plugin custom", "Plugin backend", "Plugin loading", "Plugin broken"]);
+		assert.deepEqual([...nav.querySelectorAll("button")].map(button => button.textContent), ["Modele", "Nauczyciel", "Wygląd", "Graf wiedzy", "Klawiatura", "Ogólne", "Wtyczki", "Wtyczki społeczności", "Plugin schema", "Plugin custom", "Plugin backend", "Plugin loading", "Plugin broken"]);
 		assert.equal(nav.querySelectorAll("svg").length, 13, "one decorative icon per navigation entry");
 		assert.ok(nav.querySelector('[data-testid="settings-nav-core-plugins"] .lucide-plug'));
 		assert.ok(nav.querySelector('[data-testid="settings-nav-plugins"] .lucide-puzzle'));

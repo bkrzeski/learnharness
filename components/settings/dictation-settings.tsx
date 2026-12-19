@@ -59,7 +59,7 @@ export function DictationEngineSetting() {
 	const placeholder = preference.section === undefined ? "Loading…" : preference.selectedEngine === undefined ? "Engine not confirmed" : "Choose an engine";
 	const disabled = active || preference.saving || preference.section === undefined;
 	return <>
-		<SettingsRow label="Engine" dimmed={active} testid="row-dictation-engine">
+		<SettingsRow label="Silnik" dimmed={active} testid="row-dictation-engine">
 			<DictationChoiceMenu label="Dictation engine" selected={selected} choices={DICTATION_ENGINES} placeholder={placeholder}
 				testid="dictation-engine" disabled={disabled} onPick={value => {
 					if (isDictationEngineId(value)) void preference.savePatch({ engine: value });
@@ -132,13 +132,13 @@ export function ParakeetDictationSettings() {
 	}
 	const model = status?.model;
 	return <>
-		<SettingsRow label="Parakeet TDT 0.6B v3" hint={model?.state === "downloading" ? `Downloading ${mb(model.receivedBytes)} of ${mb(model.totalBytes)}…` : model?.state === "ready" ? `Ready · ${mb(model.totalBytes)}` : model ? `Download · ${mb(model.totalBytes)}` : "Checking model…"}>
+		<SettingsRow label="Parakeet TDT 0.6B v3" hint={model?.state === "downloading" ? `Pobieranie ${mb(model.receivedBytes)} z ${mb(model.totalBytes)}…` : model?.state === "ready" ? `Gotowy · ${mb(model.totalBytes)}` : model ? `Pobierz · ${mb(model.totalBytes)}` : "Checking model…"}>
 			{model && <button type="button" disabled={active || busy} className={actionClass} onClick={() => void action(model.state === "missing" ? "POST" : "DELETE")}>
-				{model.state === "missing" ? "Download" : model.state === "downloading" ? "Cancel" : "Remove"}
+				{model.state === "missing" ? "Pobierz" : model.state === "downloading" ? "Anuluj" : "Usuń"}
 			</button>}
 		</SettingsRow>
 		{model?.state === "downloading" && <progress aria-label="Speech model download" className="h-1 w-full" max={model.totalBytes} value={model.receivedBytes} />}
-		<SettingsRow label="Dictation language" hint="25 European languages"><span className="text-xs text-muted-foreground">Automatic</span></SettingsRow>
+		<SettingsRow label="Język dyktowania" hint="25 języków europejskich"><span className="text-xs text-muted-foreground">Automatyczny</span></SettingsRow>
 		<p className="text-[11px] text-muted-foreground/70">Audio is processed on the machine running LearnHarness, without a cloud transcription service.</p>
 		{(error || (model?.state === "missing" && model.error)) && <p role="alert" className="text-xs text-destructive">{error || (model?.state === "missing" && model.error)}</p>}
 	</>;
