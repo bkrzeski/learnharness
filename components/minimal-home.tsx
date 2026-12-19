@@ -73,8 +73,8 @@ export function KnowledgeSummary({
 			</p>
 			{empty && (
 				<div className="pt-2 font-ui text-xs text-muted-foreground/70">
-					<p>Start a session to begin learning.</p>
-					<p className="mt-1">Attach your material with the paperclip or drag and drop.</p>
+					<p>Zacznij sesję, żeby zacząć się uczyć.</p>
+					<p className="mt-1">Dołącz materiały spinaczem albo przeciągnij je tutaj.</p>
 				</div>
 			)}
 		</div>

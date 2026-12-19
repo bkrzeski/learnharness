@@ -47,13 +47,13 @@ it("Flashcards uses its sidebar glyph in both Core Settings identity slots", asy
 	});
 	try {
 		const sidebar = f.document.querySelector('[data-plugin-action="flashcards/open-sidebar"]')!;
-		assert.equal(sidebar.getAttribute("aria-label"), "Flashcards");
+		assert.equal(sidebar.getAttribute("aria-label"), "Fiszki");
 		const glyph = sidebar.querySelector("svg")!;
 		assert.equal(glyph.getAttribute("aria-hidden"), "true");
 		assert.equal(glyph.querySelector("rect")?.getAttribute("rx"), "2", "the existing stacked-card glyph is still in the sidebar");
 		for (const [selector, size] of [["plugin-flashcards", "size-4"], ["settings-nav-plugin:flashcards", "size-3.5"]] as const) {
 			const entry = f.document.querySelector(`[data-testid="${selector}"]`)!;
-			assert.ok(entry.textContent?.includes("Flashcards"));
+			assert.ok(entry.textContent?.includes("Fiszki"));
 			const identity = entry.querySelector("svg")!;
 			assert.equal(identity.outerHTML, glyph.outerHTML, selector);
 			assert.ok(identity.parentElement?.classList.contains(size), selector);
