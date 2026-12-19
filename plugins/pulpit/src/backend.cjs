@@ -101,7 +101,7 @@ function compute({ sessions, records, graph, flashcards, filing, glossary, now =
   });
   return {
     topics,
-    unfiled: topics.filter(t => !t.path && (t.concepts.length || t.answers)).length,
+    unfiled: topics.filter(t => !t.path).length,
     stats: { minutes, streak, best, weekMinutes, totalMinutes: Object.values(minutes).reduce((a, b) => a + b, 0), today: minutes[dayKey(now)] ?? 0 },
     calibration: buckets,
     forgetting: { cards: reviewed.length, curve, dueToday: reviewed.filter(p => p.schedule.due <= now + DAY).length },
