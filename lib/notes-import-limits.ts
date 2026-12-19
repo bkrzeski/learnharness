@@ -3,10 +3,10 @@ export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
 export const MAX_IMPORT_BODY_BYTES = 26 * 1024 * 1024;
 
 /** The file types "Extract files" takes; the client check, server check and picker `accept` all derive from this list. */
-const IMPORT_EXTENSION_NAMES = ["txt", "md", "markdown", "rst", "org", "adoc", "tex", "pdf"];
+const IMPORT_EXTENSION_NAMES = ["txt", "md", "markdown", "rst", "org", "adoc", "tex", "pdf", "pptx", "ppt", "docx", "doc", "odt", "odp", "rtf", "ipynb"]; // fork: Office via LibreOffice, notebooks
 export const IMPORT_EXTENSIONS = new RegExp(`\\.(?:${IMPORT_EXTENSION_NAMES.join("|")})$`, "i");
 export const IMPORT_ACCEPT = IMPORT_EXTENSION_NAMES.map((name) => `.${name}`).join(",");
-export const UNSUPPORTED_TYPE_MESSAGE = "This file type isn't supported. Use text, Markdown, or PDF.";
+export const UNSUPPORTED_TYPE_MESSAGE = "Ten typ pliku nie jest obsługiwany. Użyj tekstu, Markdown, PDF, PPTX, DOCX albo ipynb.";
 
 /** Contributor's relative-path contract: identity only, never a disk path.
  * Chromium may serialize the basename or the full webkitRelativePath. */

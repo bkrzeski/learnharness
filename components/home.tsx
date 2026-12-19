@@ -78,6 +78,8 @@ export function Home({
 	useLayoutEffect(() => () => startingRef.current?.abort(), []);
 	const starterRef = useRef(new SessionStarter());
 	const [startError, setStartError] = useState(false);
+	// Fork: optional exam scope switches the session into exam mode (prompt shared/13-exam-mode.md).
+	const [exam, setExam] = useState("");
 	/* Run end focuses the topic input (owner, 2026-10-01): the hands are on
 	 * the keyboard from the stop. Falling edge only; this surface's only
 	 * dictation target IS this textarea, so no case-split is needed. */
@@ -164,7 +166,7 @@ export function Home({
 				title: t,
 				...(mode === "practice" ? { kind: "practice" } : {}),
 				...(practiceProps.length > 0 ? { graphContext: { propositions: practiceProps } } : {}),
-			}, fetch, JSON.stringify(catalog?.slots.strong), files, start.signal);
+			}, fetch, JSON.stringify(catalog?.slots.strong), files, start.signal, exam.trim() ? `${t}\n\n[Tryb egzaminu] To na egzamin: ${exam.trim()}` : undefined);
 			start.signal.throwIfAborted();
 			router.push(target);
 		} catch {
@@ -272,6 +274,15 @@ export function Home({
 							autoFocus
 						/>
 					</div>
+					<label className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+						<span className="shrink-0">To na egzamin:</span>
+						<input
+							value={exam}
+							onChange={(event) => setExam(event.target.value)}
+							placeholder="opcjonalnie: przedmiot, data, zakres (włącza tryb egzaminu)"
+							className="min-w-0 flex-1 border-b bg-transparent px-1 py-0.5 text-foreground outline-none focus:border-primary"
+						/>
+					</label>
 					{/* Same as the chat view's under-composer stats bar (owner) — no
 					    session yet, so the LEFT side renders nothing (wave 7 sweep)
 					    while the RIGHT keeps the strong-slot control (fix wave: the

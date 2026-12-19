@@ -20,7 +20,7 @@
  * healthy. The dock's chips + graph refetch track progress live through
  * /api/graph/status, as with session runs.
  */
-import { convertPdf, extraction, joinPages, NotesImportError, sourceDirectory } from "@/src/server";
+import { convertOfficeToPdf, convertPdf, extraction, joinPages, notebookToMarkdown, NotesImportError, NOTEBOOK_EXTENSION, OFFICE_EXTENSIONS, sourceDirectory } from "@/src/server";
 import { IMPORT_EXTENSIONS, MAX_IMPORT_BODY_BYTES, MAX_IMPORT_BYTES, UNSUPPORTED_TYPE_MESSAGE, validNotesPath } from "@/lib/notes-import-limits.ts";
 import { FormBodyLimitError, readBoundedFormData } from "@/lib/bounded-form-data.ts";
 import {
@@ -60,7 +60,17 @@ type NotesFile = { kind: "notes"; text: string; notice?: string } | { kind: "ref
 /** A PDF becomes page-marked Markdown; any other accepted file is read as text. */
 async function readNotesFile(file: File): Promise<NotesFile> {
 	if (!IMPORT_EXTENSIONS.test(file.name)) return { kind: "refused", error: UNSUPPORTED_TYPE_MESSAGE };
-	const bytes = new Uint8Array(await file.arrayBuffer());
+	let bytes: Uint8Array = new Uint8Array(await file.arrayBuffer());
+	// Fork (exam mode): notebooks become Markdown; Office files become PDF first.
+	if (NOTEBOOK_EXTENSION.test(file.name)) {
+		const markdown = notebookToMarkdown(new TextDecoder().decode(bytes));
+		return markdown ? { kind: "notes", text: markdown } : { kind: "refused", error: "Nie udało się odczytać notatnika ipynb." };
+	}
+	if (OFFICE_EXTENSIONS.test(file.name)) {
+		const office = await convertOfficeToPdf(bytes, file.name);
+		if (office.kind === "failed") return { kind: "refused", error: office.error };
+		bytes = office.pdf;
+	}
 	if (!PDF_MAGIC.every((byte, i) => bytes[i] === byte)) {
 		if (bytes.subarray(0, 8192).includes(0)) return { kind: "refused", error: "This file isn't plain text." };
 		return { kind: "notes", text: new TextDecoder().decode(bytes) };

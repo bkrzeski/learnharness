@@ -42,7 +42,7 @@ export const SAVED_SESSION_EVIDENCE_SEGMENT = `shared/${SAVED_SESSION_EVIDENCE_F
  *  truth contract, and the thinking-fields doctrine are ONE law across
  *  every agent. The question/confidence/file mechanics stay out
  *  (practice has no such tools). */
-const PRACTICE_SHARED_FRAGMENTS = ["10-voice.md", "12-learner-profile.md", "15-accuracy.md", "16-mental-model.md", "17-learning-evidence.md",
+const PRACTICE_SHARED_FRAGMENTS = ["10-voice.md", "12-learner-profile.md", "13-exam-mode.md", "15-accuracy.md", "16-mental-model.md", "17-learning-evidence.md",
 	SAVED_SESSION_EVIDENCE_FILE, "35-side-conversations.md", "40-formatting.md"];
 
 /** Absolute path for an override file (unchecked — validate first). */

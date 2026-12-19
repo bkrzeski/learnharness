@@ -44,7 +44,7 @@ it("errors/notices keep selection order across appends even when requests settle
 it("unsupported-only directories are never sent; picker .DS_Store is ignored and eligible siblings proceed", async () => {
 	const paths: string[] = [];
 	const queue = createNotesImportQueue(async ([f]) => { const path = f!.webkitRelativePath || f!.name; paths.push(path); return [success(path)]; });
-	queue.append([file(".DS_Store", "Root/.DS_Store"), file("a.png", "Root/Images/a.png"), file("notes.md", "Root/Sub/notes.md"), file("bad.pptx", "../bad.pptx")]);
+	queue.append([file(".DS_Store", "Root/.DS_Store"), file("a.png", "Root/Images/a.png"), file("notes.md", "Root/Sub/notes.md"), file("bad.key", "../bad.key")]);
 	await tick();
 	assert.deepEqual(paths, ["Root/Sub/notes.md"]);
 	assert.deepEqual(queue.getSnapshot().errors, ["Skipped 1 file that isn't text, Markdown, or PDF (.png).", "Skipped 1 file with a name the import can't use (e.g. a ':' in the name)."]);
@@ -97,9 +97,9 @@ it("the queue uploads every accepted extension, including the expanded text type
 
 it("the file type check comes before the size check", () => {
 	const queue = createNotesImportQueue(async ([f]) => [success(f!.name)]);
-	const huge = file("huge.docx"); Object.defineProperty(huge, "size", { value: Number.MAX_SAFE_INTEGER });
+	const huge = file("huge.numbers"); Object.defineProperty(huge, "size", { value: Number.MAX_SAFE_INTEGER });
 	queue.append([huge]);
-	assert.deepEqual(queue.getSnapshot().errors, ["Skipped 1 file that isn't text, Markdown, or PDF (.docx)."]);
+	assert.deepEqual(queue.getSnapshot().errors, ["Skipped 1 file that isn't text, Markdown, or PDF (.numbers)."]);
 });
 
 it("a folder pick of unsupported files gives one summary line with the count and each distinct type once, in first-seen order", async () => {
@@ -108,22 +108,22 @@ it("a folder pick of unsupported files gives one summary line with the count and
 	queue.append([
 		file("Main.java", "Course/src/Main.java"),
 		file("Main.class", "Course/bin/Main.class"),
-		file("week1.ppt", "Course/Week1/week1.ppt"),
+		file("week1.pages", "Course/Week1/week1.pages"),
 		file("Util.JAVA", "Course/src/Util.JAVA"),
-		file("week2.pptx", "Course/Week2/week2.pptx"),
-		file("Week2.PPTX", "Course/Week2/Week2.PPTX"),
-		file("syllabus.doc", "Course/syllabus.doc"),
+		file("week2.key", "Course/Week2/week2.key"),
+		file("Week2.KEY", "Course/Week2/Week2.KEY"),
+		file("syllabus.xls", "Course/syllabus.xls"),
 		file("notes.md", "Course/notes.md"),
 	]);
 	await tick();
 	assert.deepEqual(paths, ["Course/notes.md"]);
-	assert.deepEqual(queue.getSnapshot().errors, ["Skipped 7 files that aren't text, Markdown, or PDF (.java, .class, .ppt, .pptx, .doc)."]);
+	assert.deepEqual(queue.getSnapshot().errors, ["Skipped 7 files that aren't text, Markdown, or PDF (.java, .class, .pages, .key, .xls)."]);
 });
 
 it("one unsupported file uses the singular line; a file with no extension is listed as no extension", () => {
 	const single = createNotesImportQueue(async ([f]) => [success(f!.name)]);
-	single.append([file("deck.pptx")]);
-	assert.deepEqual(single.getSnapshot().errors, ["Skipped 1 file that isn't text, Markdown, or PDF (.pptx)."]);
+	single.append([file("deck.key")]);
+	assert.deepEqual(single.getSnapshot().errors, ["Skipped 1 file that isn't text, Markdown, or PDF (.key)."]);
 	const mixed = createNotesImportQueue(async ([f]) => [success(f!.name)]);
 	mixed.append([file("Main.java", "Course/Main.java"), file("Makefile", "Course/Makefile")]);
 	assert.deepEqual(mixed.getSnapshot().errors, ["Skipped 2 files that aren't text, Markdown, or PDF (.java, no extension)."]);
@@ -135,7 +135,7 @@ it("one unsupported file uses the singular line; a file with no extension is lis
 it("names the import can't use are counted into one line, and path safety is checked before type", async () => {
 	const paths: string[] = [];
 	const queue = createNotesImportQueue(async ([f]) => { const path = f!.webkitRelativePath || f!.name; paths.push(path); return [success(path)]; });
-	queue.append([file("https:::eclass.yorku.ca:pluginfile.php:7873036:mod_resource:content:2:W5.txt.pdf", "Course/https:::eclass.yorku.ca:pluginfile.php:7873036:mod_resource:content:2:W5.txt.pdf"), file("a:b.pptx", "Course/a:b.pptx"), file("notes.md", "Course/notes.md")]);
+	queue.append([file("https:::eclass.yorku.ca:pluginfile.php:7873036:mod_resource:content:2:W5.txt.pdf", "Course/https:::eclass.yorku.ca:pluginfile.php:7873036:mod_resource:content:2:W5.txt.pdf"), file("a:b.key", "Course/a:b.key"), file("notes.md", "Course/notes.md")]);
 	await tick();
 	assert.deepEqual(paths, ["Course/notes.md"]);
 	assert.deepEqual(queue.getSnapshot().errors, ["Skipped 2 files with names the import can't use (e.g. a ':' in the name)."]);
@@ -170,9 +170,9 @@ it("in one pick the too-big file keeps its own line, hidden files stay silent, s
 it("each pick gets its own summary lines, so a later pick during an import adds to the list", async () => {
 	let resolve!: (rows: NotesImportResult[]) => void;
 	const queue = createNotesImportQueue(() => new Promise((done) => { resolve = done; }));
-	queue.append([file("notes.md"), file("a.ppt")]);
-	queue.append([file("b.doc"), file("c.doc")]);
-	assert.deepEqual(queue.getSnapshot().errors, ["Skipped 1 file that isn't text, Markdown, or PDF (.ppt).", "Skipped 2 files that aren't text, Markdown, or PDF (.doc)."]);
+	queue.append([file("notes.md"), file("a.pages")]);
+	queue.append([file("b.xls"), file("c.xls")]);
+	assert.deepEqual(queue.getSnapshot().errors, ["Skipped 1 file that isn't text, Markdown, or PDF (.pages).", "Skipped 2 files that aren't text, Markdown, or PDF (.xls)."]);
 	resolve([success("notes.md")]);
 	await tick();
 	assert.equal(queue.getSnapshot().importing, false);
