@@ -21,13 +21,12 @@ import { CONFIDENCE_STOPS } from "@/src/core";
  * color. Ticks skip 0 and 100 (the rail's ends already say those).
  */
 
-/** The six-step ramp (owner ruling): 0 red → 100 emerald, indexed by stop. */
+/** The five-step ramp (owner ruling): 0 red → 100 emerald, indexed by stop. */
 export const CONFIDENCE_COLORS: readonly string[] = [
 	"#ef4444", // 0
 	"#f97316", // 30
 	"#eab308", // 50
-	"#84cc16", // 70
-	"#22c55e", // 90
+	"#22c55e", // 80
 	"#10b981", // 100
 ];
 
@@ -42,10 +41,10 @@ export function confidenceRailStyle(value: number): CSSProperties {
 		backgroundColor: "var(--background)",
 		backgroundImage: [
 			`linear-gradient(90deg, ${color} 0%, ${color} ${value}%, transparent ${value}%, transparent 100%)`,
-			...[30, 50, 70, 90].map(() => `linear-gradient(90deg, ${RAIL_TICK}, ${RAIL_TICK})`),
+			...[30, 50, 80].map(() => `linear-gradient(90deg, ${RAIL_TICK}, ${RAIL_TICK})`),
 		].join(", "),
-		backgroundSize: ["100% 100%", "1px 100%", "1px 100%", "1px 100%", "1px 100%"].join(", "),
-		backgroundPosition: ["0 0", ...[30, 50, 70, 90].map((p) => `${p}% 0`)].join(", "),
+		backgroundSize: ["100% 100%", "1px 100%", "1px 100%", "1px 100%"].join(", "),
+		backgroundPosition: ["0 0", ...[30, 50, 80].map((p) => `${p}% 0`)].join(", "),
 		backgroundRepeat: "no-repeat",
 	};
 }

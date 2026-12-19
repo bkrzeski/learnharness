@@ -140,7 +140,7 @@ test("option selection stays controlled by stable keys, uses local walking, and 
 	assert.equal(feedbackDetail?.textContent, "Feedback detail"); assert.equal(feedbackDetail?.closest("[inert]"), null);
 }));
 
-test("confidence uses native geometry and six focused stops; readouts accept historical non-stop percentages", () => fixture(async ({ ui, target, options }) => {
+test("confidence uses native geometry and five focused stops; readouts accept historical non-stop percentages", () => fixture(async ({ ui, target, options }) => {
 	const values: number[] = [], live = slot(target), staticSlot = slot(target);
 	let picker!: ReturnType<PluginUi["mountConfidencePicker"]>, readout!: ReturnType<PluginUi["mountConfidenceReadout"]>;
 	await act(async () => {
@@ -150,7 +150,7 @@ test("confidence uses native geometry and six focused stops; readouts accept his
 	const range = live.querySelector<HTMLInputElement>("input")!;
 	picker.focus(); assert.equal(document.activeElement, range); assert.equal(range.getAttribute("aria-valuetext"), "50 percent");
 	for (const command of ["ArrowRight", "ArrowRight", "End", "Home", "ArrowUp", "ArrowDown"]) await act(async () => { assert.equal(key(range, command).defaultPrevented, true); });
-	assert.deepEqual(values, [70, 90, 100, 0, 30, 0]); assert.equal(range.getAttribute("aria-valuetext"), "0 percent");
+	assert.deepEqual(values, [80, 100, 0, 30, 0]); assert.equal(range.getAttribute("aria-valuetext"), "0 percent");
 	assert.ok(live.querySelector('[data-testid="confidence-rail"]')?.className.includes("left-2 right-2"));
 	assert.equal(staticSlot.querySelector("input"), null); assert.match(staticSlot.textContent!, /65%/); assert.equal(staticSlot.querySelector('[role="img"]')?.getAttribute("aria-label"), "Recorded chance: 65 percent");
 	await act(async () => { picker.update({ disabled: true }); readout.update({ value: 100 }); });

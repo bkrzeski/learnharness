@@ -1,0 +1,6 @@
+[Unit]
+Description=Kopia danych nauki (Learn Harness) do Git
+
+[Service]
+Type=oneshot
+ExecStart=%h/Work/claude_nauka_folder/learnharness/scripts/fork/backup-data.sh

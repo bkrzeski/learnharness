@@ -98,7 +98,7 @@ export function validateAnsweredOptions(props: PluginAnsweredOptionsProps) {
 	for (const option of props.options) { bool(option.selected, "selected"); optionalBool(option.correct, "correct"); }
 }
 export function validateConfidencePicker(props: PluginConfidencePickerProps) {
-	control(props); requireValue(CONFIDENCE_STOPS.includes(props.value), "Confidence must be one of 0, 30, 50, 70, 90, 100.");
+	control(props); requireValue(CONFIDENCE_STOPS.includes(props.value), "Confidence must be one of 0, 30, 50, 80, 100.");
 }
 export function validateConfidenceReadout(props: PluginConfidenceReadoutProps) {
 	name(props.label); requireValue(Number.isFinite(props.value) && props.value >= 0 && props.value <= 100, "Confidence must be a finite percentage from 0 to 100.");

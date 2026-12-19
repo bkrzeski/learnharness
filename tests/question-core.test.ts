@@ -438,7 +438,7 @@ function quizData(overrides?: Partial<QuestionData>): QuestionData {
 
 describe("confidence stops", () => {
 	it("the owner-decided grid (2026-10-01): resolution concentrates at the top", () => {
-		assert.deepEqual(CONFIDENCE_STOPS, [0, 30, 50, 70, 90, 100]);
+		assert.deepEqual(CONFIDENCE_STOPS, [0, 30, 50, 80, 100]);
 		assert.equal(CONFIDENCE_STOPS[DEFAULT_CONFIDENCE_INDEX], 50, "rests at a real coin flip");
 	});
 });
@@ -478,7 +478,7 @@ describe("buildAnswer", () => {
 	// real quiz answers only — never on "I don't know" (no answer, no
 	// probability), never on ask/explain. Clamped defensively.
 	it("carries confidence on quiz answers and clamps out-of-range values", () => {
-		assert.equal(buildAnswer(quizData(), { values: ["mercury"], confidence: 90 }).confidence, 90);
+		assert.equal(buildAnswer(quizData(), { values: ["mercury"], confidence: 80 }).confidence, 80);
 		assert.equal(buildAnswer(quizData(), { values: ["mercury"], confidence: 150 }).confidence, 100);
 		assert.equal(buildAnswer(quizData(), { values: ["mercury"], confidence: -5 }).confidence, 0);
 		assert.equal(buildAnswer(quizData(), { values: ["mercury"] }).confidence, undefined);

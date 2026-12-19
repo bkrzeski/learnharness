@@ -87,14 +87,14 @@ describe("question submission draft restoration", () => {
 		thinking: "preserved reasoning",
 		other: "preserved custom answer",
 		text: "preserved free-text answer",
-		confidenceIndex: 4,
+		confidenceIndex: 3,
 	};
 
 	it("restores a quiz selection, thinking, and confidence when its form remounts", () => {
 		const html = renderToStaticMarkup(<QuestionDock toolName="quiz" toolCallId="q1" input={quizInput} expanded onExpand={() => {}} onSubmit={() => {}} initialDraft={draft} />);
 		assert.match(html, /role="radio" aria-checked="true" data-kbdrow="0"/);
 		assert.ok(html.includes("preserved reasoning"));
-		assert.ok(html.includes("90%"));
+		assert.ok(html.includes("80%"));
 	});
 
 	it("restores an ask's custom answer and a free-text answer", () => {

@@ -502,7 +502,9 @@ export interface AnswerRequest {
  *  concentrates at the top where the calibration signal lives (90 vs 100
  *  separates knows from mastered). 50 is a genuine coin flip and the
  *  resting default — untouched and deliberate 50 are the same number. */
-export const CONFIDENCE_STOPS: readonly number[] = [0, 30, 50, 70, 90, 100];
+// Fork: five stops with fixed meanings (0 nie rozumiem, 30 coś kojarzę,
+// 50 kojarzę i strzelam, 80 raczej wiem, 100 jestem pewny).
+export const CONFIDENCE_STOPS: readonly number[] = [0, 30, 50, 80, 100];
 export const DEFAULT_CONFIDENCE_INDEX = 2;
 
 // ─── dock selection (the client state machine, pure for tests) ─────────────

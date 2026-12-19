@@ -203,6 +203,18 @@ export const BUILTIN_THEMES: readonly Theme[] = [
 		accent: "#61afef", bold: "#c882e7", italic: "#a3b8ef", code: "#e7c787",
 		error: "#e06c75", success: "#98c379", warning: "#e7c787",
 	}),
+	// Fork: plain early-2000s web pages — white or dark gray, plain ink,
+	// one link-blue accent, no tinted emphasis.
+	builtin("HTML 2000", "light", {
+		background: "#ffffff", surface: "#f3f3f3", border: "#bdbdbd", text: "#000000", textMuted: "#555555",
+		accent: "#0000ee", bold: "#000000", italic: "#000000", code: "#000000",
+		error: "#cc0000", success: "#007700", warning: "#996600",
+	}),
+	builtin("HTML 2000 Dark", "dark", {
+		background: "#2b2b2b", surface: "#333333", border: "#5a5a5a", text: "#e6e6e6", textMuted: "#a8a8a8",
+		accent: "#7aa7ff", bold: "#ffffff", italic: "#e6e6e6", code: "#e6e6e6",
+		error: "#ff6b6b", success: "#6fcf6f", warning: "#e0b040",
+	}),
 ];
 
 /** The app's original dark palette, and the fallback for a missing id. */
