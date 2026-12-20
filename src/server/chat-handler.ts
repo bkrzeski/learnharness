@@ -1,4 +1,5 @@
 import type { Usage } from "@earendil-works/pi-ai";
+import { autoTitleAfterTurn } from "./auto-title.ts";
 import {
 	createPracticeAgent,
 	createProberAgent,
@@ -1070,6 +1071,8 @@ export async function handleChatInput(
 				// LAST: a poller that sees not-in-flight must read an already-persisted
 				// record — endTurn only after persistTurn has done its job.
 				releaseOwnership();
+				// Fork: a specific session title once the first turn has landed.
+				if (!isAborted) autoTitleAfterTurn({ chatId, getChat: (id) => stores.chatStore.getChat(id), renameChat: (id, title) => stores.chatStore.renameChat(id, title), engine: () => resolveEngine("extractor") });
 				// Wave C steer settlement: the live agent is dead (no more
 				// followUp handoffs) - reconcile the steer registry against
 				// what this run actually persisted (in-run injections

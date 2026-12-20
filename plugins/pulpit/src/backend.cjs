@@ -131,25 +131,53 @@ function activate(ctx) {
     return (message.content || []).filter(p => p.type === 'text').map(p => p.text).join('');
   }
 
-  ctx.handle('overview', () => snapshot());
-  ctx.handle('organize', async () => {
-    const data = snapshot();
-    const todo = data.topics.filter(t => !t.path).slice(0, 30);
-    if (!todo.length) return data;
-    const existing = [...new Set(Object.values(state.filing))].sort();
-    const reply = await ask(
-      'Układasz tematy lekcji w szafie z szufladami. Ścieżka to „Szafka/Szuflada/Podszuflada”: 2–3 poziomy, po polsku, krótkie nazwy (np. „Historia/Polska/Piastowie”, „Matematyka/Statystyka”, „Informatyka/Uczenie maszynowe/Drzewa decyzyjne”). Szafki to szerokie dziedziny. Używaj istniejących ścieżek, gdy pasują, żeby nie mnożyć szuflad. Odpowiedz WYŁĄCZNIE JSON-em {"<id>": "<ścieżka>"}.',
-      `Istniejące ścieżki:\n${existing.join('\n') || '(brak)'}\n\nTematy:\n${todo.map(t => `${t.id}: ${t.title}${t.concepts.length ? ` — pojęcia: ${t.concepts.slice(0, 8).map(c => c.name).join('; ')}` : ''}`).join('\n')}`);
+  const ORGANIZE_SYSTEM = [
+    'Układasz tematy lekcji w szafie z szufladami. Ścieżka to „Szafka/Szuflada” albo „Szafka/Szuflada/Podszuflada”, po polsku, krótkie nazwy.',
+    'Szafka = szeroka dziedzina (np. Statystyka i analiza danych, Uczenie maszynowe, Historia Polski, Historia starożytna, Programowanie).',
+    'Szuflada = KONKRETNY dział tej dziedziny, którego dotyczy temat (np. Prawdopodobieństwo warunkowe, Testy statystyczne, Drzewa decyzyjne, Piastowie).',
+    'Szuflada nigdy nie powtarza nazwy szafki ani nie jest ogólną dyscypliną (źle: „Matematyka/Statystyka”, „Nauka/Inne”).',
+    'Tematy z tej samej dziedziny trafiają do tej samej szafki. Używaj istniejących ścieżek, gdy naprawdę pasują.',
+    'Odpowiedz WYŁĄCZNIE JSON-em {"<id>": "<ścieżka>"}.',
+  ].join('\n');
+  async function fileTopics(todo, existing) {
+    if (!todo.length) return;
+    const reply = await ask(ORGANIZE_SYSTEM,
+      `Istniejące ścieżki:\n${existing.join('\n') || '(brak)'}\n\nTematy:\n${todo.map(t => `${t.id}: ${t.title}${t.concepts.length ? ` — pojęcia: ${t.concepts.slice(0, 10).map(c => c.name).join('; ')}` : ''}`).join('\n')}`);
     let parsed;
     try { parsed = parseJson(reply); } catch { fail('Model nie zwrócił poprawnego podziału. Spróbuj jeszcze raz.'); }
-    for (const t of todo) { const p = cleanPath(parsed?.[t.id]); if (p) state.filing[t.id] = p; }
+    state.filedTitles ??= {};
+    for (const t of todo) { const p = cleanPath(parsed?.[t.id]); if (p) { state.filing[t.id] = p; state.filedTitles[t.id] = t.title; } }
     save();
-    return snapshot();
+  }
+  // A topic whose title changed since it was filed (e.g. a new automatic
+  // title) is filed again, unless the learner moved it by hand.
+  function staleIds(topics) {
+    const titles = state.filedTitles ?? {};
+    return new Set(topics.filter(t => t.path && titles[t.id] !== undefined && titles[t.id] !== t.title).map(t => t.id));
+  }
+  const withStale = data => ({ ...data, unfiled: data.unfiled + staleIds(data.topics).size });
+  ctx.handle('organize', async () => {
+    const data = snapshot();
+    const stale = staleIds(data.topics);
+    const todo = data.topics.filter(t => !t.path || stale.has(t.id)).slice(0, 30);
+    await fileTopics(todo, [...new Set(Object.entries(state.filing).filter(([id]) => !stale.has(id)).map(([, p]) => p))].sort());
+    return withStale(snapshot());
+  });
+  ctx.handle('overview', () => withStale(snapshot()));
+  ctx.handle('reorganize', async () => {
+    const data = snapshot();
+    const manual = new Set(state.manual ?? []);
+    const todo = data.topics.filter(t => !manual.has(t.id)).slice(0, 40);
+    for (const t of todo) delete state.filing[t.id];
+    await fileTopics(todo, [...new Set(Object.entries(state.filing).map(([, p]) => p))].sort());
+    return withStale(snapshot());
   });
   ctx.handle('move', ({ sessionId, path: target }) => {
     if (typeof sessionId !== 'string') fail('Brak tematu.');
     const p = cleanPath(target);
     if (p) state.filing[sessionId] = p; else delete state.filing[sessionId];
+    state.manual = [...new Set([...(state.manual ?? []).filter(id => id !== sessionId), ...(p ? [sessionId] : [])])];
+    if (state.filedTitles) delete state.filedTitles[sessionId];
     save(); return snapshot();
   });
   ctx.handle('glossary-build', async () => {

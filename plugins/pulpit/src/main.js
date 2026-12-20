@@ -59,6 +59,7 @@ export function activate(ctx) {
       scope.abort(); scope = new AbortController(); body.replaceChildren();
       const toolbar = el('div', 'pl-toolbar'); body.append(toolbar);
       if (data.unfiled) makeButton(toolbar, `Uporządkuj nowe tematy (${data.unfiled})`, async () => { showError(''); await load('organize'); }, scope.signal, { variant: 'default' }, showError);
+      if (data.topics.length) makeButton(toolbar, 'Ułóż szafę od nowa', async () => { showError(''); await load('reorganize'); }, scope.signal, {}, showError);
       let node = tree();
       for (const part of at) { const next = node.children.get(part); if (!next) { at = []; node = tree(); break; } node = next; }
       // Breadcrumb
