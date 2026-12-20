@@ -201,7 +201,7 @@ export function rootRem(doc: Document | undefined = typeof document === "undefin
  *  that) and the column floor (owner: half the default card, 23rem). */
 export function questionCardGeometry(rem = 16, dockPadding = 2 * rem) {
 	const chrome = dockPadding + 2;
-	return { container: 46 * rem, chrome, base: 46 * rem - chrome, floor: 23 * rem };
+	return { container: 60 * rem, chrome, base: 60 * rem - chrome, floor: 30 * rem /* fork: wider dock (was 46rem) */ };
 }
 
 /** Cap adaptive widening by the selected transcript width and by the
@@ -209,7 +209,7 @@ export function questionCardGeometry(rem = 16, dockPadding = 2 * rem) {
  *  the block is narrow, the base already fills it. */
 export function dockContainerMax(blockWidth: number, rem: number, transcriptMaxWidth: number | null): number {
 	const cap = transcriptMaxWidth === null ? Infinity : transcriptMaxWidth * rem;
-	return Math.max(Math.min(46 * rem, blockWidth), Math.min(cap, blockWidth - rem));
+	return Math.max(Math.min(60 * rem, blockWidth), Math.min(cap, blockWidth - rem));
 }
 
 /** Everything a solved layout's measurements depend on besides content and

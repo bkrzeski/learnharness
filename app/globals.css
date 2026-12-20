@@ -237,7 +237,7 @@ body {
 /* When the dock fills the available chat pane, its shell shares the
    transcript's inset. Base the breakpoint on this pane, not the window:
    either sidebar can leave it narrow even in a wide window. */
-@container lh-chat-session (max-width: 46rem) {
+@container lh-chat-session (max-width: 60rem) {
 	.lh-transcript-column {
 		--lh-transcript-action-width: var(--lh-compact-action-width);
 	}

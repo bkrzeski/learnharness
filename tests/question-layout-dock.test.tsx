@@ -353,12 +353,12 @@ test("fonts that finish loading with nothing new — or fail — still complete 
 });
 
 test("geometry follows the root font size; text-metric styles are part of the layout key", () => {
-	assert.deepEqual(questionCardGeometry(16), { container: 736, chrome: 34, base: 702, floor: 368 });
-	assert.deepEqual(questionCardGeometry(20), { container: 920, chrome: 42, base: 878, floor: 460 });
+	assert.deepEqual(questionCardGeometry(16), { container: 960, chrome: 34, base: 926, floor: 480 });
+	assert.deepEqual(questionCardGeometry(20), { container: 1200, chrome: 42, base: 1158, floor: 600 });
 	// Full: px-6 vs px-4 is 0.5rem per side — 1rem in all, at any root size.
 	assert.equal(dockContainerMax(1330, 16, null), 1314);
 	assert.equal(dockContainerMax(1330, 20, null), 1310);
-	assert.equal(dockContainerMax(1330, 20, 46), 920, "a set width caps in rem");
+	assert.equal(dockContainerMax(1330, 20, 46), 1200, "the fork base dock (60rem) is never shrunk by a narrower cap");
 	const compactOuter = dockContainerMax(330, 16, null);
 	assert.equal(compactOuter, 330, "the narrow base dock already fills the block");
 	assert.equal(compactOuter - questionCardGeometry(16, 56).chrome, 272, "the solver sees the opening between the compact shell borders");

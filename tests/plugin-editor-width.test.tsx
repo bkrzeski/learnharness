@@ -94,7 +94,7 @@ async function fixture(kind: "question" | "practice", initialHint?: WidthHint, {
 }
 
 for (const kind of ["question", "practice"] as const) test(`${kind}: opt-in expands only with Adapt On; clamped by transcript and the measured column, uncoupled from drafts`, async () => {
-	const f = await fixture(kind, () => 800, { adaptive: false });
+	const f = await fixture(kind, () => 1100, { adaptive: false });
 	try {
 		await f.resize(1600);
 		const editor = f.editor();
@@ -102,19 +102,19 @@ for (const kind of ["question", "practice"] as const) test(`${kind}: opt-in expa
 		assert.equal(f.width(), null);
 		assert.equal(f.calls.hints, 0);
 		await f.appearance(true);
-		assert.equal(f.width(), 866, "800px plus the host's two pairs of gutters and card borders");
+		assert.equal(f.width(), 1166, "1100px plus the host's two pairs of gutters and card borders");
 		await f.draft(); await f.draft();
-		assert.equal(f.width(), 866);
+		assert.equal(f.width(), 1166);
 		assert.equal(f.calls.hints, 1);
-		await f.appearance(true, 48);
-		assert.equal(f.width(), 768, "transcript cap limits only extra widening");
+		await f.appearance(true, 64);
+		assert.equal(f.width(), 1024, "transcript cap limits only extra widening");
 		await f.resize(750);
 		assert.equal(f.width(), null, "fall back to the standard fluid dock when the main column is narrow");
-		await f.resize(840);
+		await f.resize(1100);
 		await f.appearance(true);
-		assert.equal(f.width(), 824, "Full still reserves the existing transcript inset");
+		assert.equal(f.width(), 1084, "Full still reserves the existing transcript inset");
 		await f.appearance(false); assert.equal(f.width(), null);
-		await f.appearance(true); assert.equal(f.width(), 824);
+		await f.appearance(true); assert.equal(f.width(), 1084);
 		assert.equal(f.calls.hints, 1);
 		assert.equal(f.calls.mounts, 1);
 		assert.equal(f.editor(), editor, "the host must keep the original editor through width changes");
@@ -122,15 +122,16 @@ for (const kind of ["question", "practice"] as const) test(`${kind}: opt-in expa
 });
 
 test("reveal postpones measuring until a mounted editor is revealed and adopted", async () => {
-	const f = await fixture("question", () => 800, { reveal: true, deferMount: true });
+	const f = await fixture("question", () => 1100, { reveal: true, deferMount: true });
 	try {
+		await f.resize(1600); // fork: the wider base dock needs a wider column to widen further
 		assert.equal(f.calls.mounts, 0); assert.equal(f.width(), null);
 		const invitation = [...f.document.querySelectorAll("button")].find(button => button.textContent?.includes("Public question"));
 		assert.ok(invitation);
 		await f.click(invitation);
 		assert.equal(f.calls.mounts, 1); assert.equal(f.calls.hints, 0);
 		await f.admit();
-		assert.equal(f.width(), 866); assert.equal(f.calls.hints, 1);
+		assert.equal(f.width(), 1166); assert.equal(f.calls.hints, 1);
 	} finally { await f.close(); }
 });
 
@@ -156,11 +157,12 @@ for (const kind of ["question", "practice"] as const) test(`${kind}: late hints 
 	const old = deferred<number>(), replacement = deferred<number>();
 	const f = await fixture(kind, () => old.promise);
 	try {
+		await f.resize(1600); // fork: wider base dock
 		assert.equal(f.calls.hints, 1);
 		let replacementQueries = 0;
-		await f.replace(() => ++replacementQueries === 1 ? replacement.promise : 770);
+		await f.replace(() => ++replacementQueries === 1 ? replacement.promise : 1070);
 		assert.equal(f.calls.hints, 2);
-		await act(async () => old.resolve(800));
+		await act(async () => old.resolve(1100));
 		assert.equal(f.width(), null, "revoked registration's hint must be ignored");
 		f.state.key = { ...occurrence, contentIndex: 1 };
 		await f.refresh();
@@ -170,9 +172,9 @@ for (const kind of ["question", "practice"] as const) test(`${kind}: late hints 
 			const bar = [...f.document.querySelectorAll("button")].find(button => button.textContent?.includes("Public question"));
 			assert.ok(bar); await f.click(bar);
 		}
-		assert.equal(f.width(), 836);
-		await act(async () => replacement.resolve(900));
-		assert.equal(f.width(), 836, "the old occurrence's deferred hint cannot overwrite the current one");
+		assert.equal(f.width(), 1136);
+		await act(async () => replacement.resolve(1200));
+		assert.equal(f.width(), 1136, "the old occurrence's deferred hint cannot overwrite the current one");
 		f.state.available = false; await f.refresh();
 		assert.equal(f.width(), null);
 	} finally { await f.close(); }
